@@ -2055,10 +2055,17 @@ window.FX = (function(){
     function slerp(a,b,t){ const d=clamp(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-1,1), om=Math.acos(d), so=Math.sin(om)||1e-6, k1=Math.sin((1-t)*om)/so, k2=Math.sin(t*om)/so, lift=1+Math.sin(Math.PI*t)*(.05+om*.28);
       return [(a[0]*k1+b[0]*k2)*lift,(a[1]*k1+b[1]*k2)*lift,(a[2]*k1+b[2]*k2)*lift]; }
     function spawn(now,only){
-      const pool = only ? stands.filter(s=>s.e.exp.includes(only)) : stands; if(!pool.length) return;
-      const s=pool[Math.floor(Math.random()*pool.length)], opts=only?[only]:s.e.exp.filter(c=>CITY[c]); if(!opts.length) return;
-      const c=opts[Math.floor(Math.random()*opts.length)], nd=nodes.find(x=>x.c===c); if(!nd) return;
-      arcs.push({a:s.v,b:nd.v,nd,t0:now,dur:1500+Math.random()*700,col:CATS[s.e.cat].c});
+      const pick = a => a[Math.floor(Math.random()*a.length)];
+      const pool = only ? stands.filter(s=>s.e.exp.includes(only)) : stands.filter(s=>s.e.exp.some(c=>CITY[c]));
+      if(pool.length && Math.random()<.5){
+        const s=pick(pool), opts=only?[only]:s.e.exp.filter(c=>CITY[c]);
+        const c=pick(opts), nd=nodes.find(x=>x.c===c); if(!nd) return;
+        arcs.push({a:s.v,b:nd.v,nd,t0:now,dur:1500+Math.random()*700,col:CATS[s.e.cat].c}); return;
+      }
+      /* effetto visivo: dall'Italia verso l'estero, anche dove non ci sono ancora export dichiarati */
+      const main=nodes.filter(x=>x.main), nd = only ? nodes.find(x=>x.c===only) : (Math.random()<.6&&main.length ? pick(main) : pick(nodes)); if(!nd) return;
+      const s = stands.length ? pick(stands) : null;
+      arcs.push({a:s?s.v:ROME,b:nd.v,nd,t0:now,dur:1500+Math.random()*700,col:s?CATS[s.e.cat].c:"#3DFFB0"});
     }
     function draw(now){
       const dt=Math.min(50,now-last); last=now;
@@ -2683,12 +2690,12 @@ function scrollToMap(){
   });
 }
 function renderPavs(){
-  document.getElementById("pavs").innerHTML = Object.keys(CATS).filter(k=>EX.some(e=>inCat(e,k))).map(k=>{
+  document.getElementById("pavs").innerHTML = Object.keys(CATS).map(k=>{
     const ex = EX.filter(e=>inCat(e,k));
     const regs = [...new Set(ex.map(e=>regLabel(e.reg)))];
     return `<button type="button" class="pav" data-pav="${k}" style="--c:${CATS[k].c}" aria-pressed="${state.cat===k}" title="${esc(t("pav.regs")+" "+regs.join(", "))}">
       <span class="pav-bg" aria-hidden="true">${icon(k,130)}</span><span class="pav-th" aria-hidden="true">${ex.slice(0,4).map((e,j)=>{const pi=prodIdx(e,k)[0]||0;return IMG["prod-"+e.id+"-"+pi]?`<span style="--j:${j}">${pic("prod-"+e.id+"-"+pi,"","")}</span>`:"";}).join("")}</span><span class="n" aria-hidden="true">${t("pav.n",ex.length)}</span>
-      <h3>${catName(k)}</h3><p>${t("pav.regs")} ${regs.join(", ")}.</p></button>`;
+      <h3>${catName(k)}</h3>${regs.length?`<p>${t("pav.regs")} ${regs.join(", ")}.</p>`:""}</button>`;
   }).join("");
   document.querySelectorAll("[data-pav]").forEach(b=>b.onclick=()=>{
     state.cat = state.cat===b.dataset.pav ? "" : b.dataset.pav;
