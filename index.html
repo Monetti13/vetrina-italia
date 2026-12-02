@@ -1385,7 +1385,7 @@ dl.factsheet>div:last-child{border-bottom:0}
   .hero-grid{grid-template-columns:minmax(0,1fr);padding:30px 0 0;min-height:0;gap:0}
   .hero p.lead{font-size:17.5px;margin:18px 0 22px}
   .hero .btn{flex:1 1 100%}
-  .globe-wrap{width:116%;max-width:none;margin:0 -8% -8%;justify-self:center}
+  .globe-wrap{display:none}
   .globe-hint{font-size:12px;bottom:7%;white-space:normal;max-width:88%;width:max-content}
   .seats{grid-template-columns:minmax(0,1fr);padding:20px;gap:16px;margin-bottom:26px}
   .seats .s-head{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 14px}
@@ -2258,7 +2258,10 @@ window.FX = (function(){
 
   function init(){
     floaters();
-    const cv=$("#globe"); if(cv){ try{ globe=Globe(cv); }catch(e){ try{console.warn("globe",e);}catch(_){ } } }
+    /* globo solo su desktop: su telefono e tablet stretto non viene mostrato né avviato */
+    const cv=$("#globe"), mq=window.matchMedia("(max-width:860px)");
+    const startGlobe=()=>{ if(globe||!cv||mq.matches) return; try{ globe=Globe(cv); }catch(e){ try{console.warn("globe",e);}catch(_){ } } };
+    startGlobe(); try{ mq.addEventListener("change",startGlobe); }catch(_){ try{ mq.addListener(startGlobe); }catch(__){} }
     story(); chrome(); forms(); watch(document);
     requestAnimationFrame(()=>{ const h=$(".hero"); if(h) h.classList.add("ready"); });
   }
