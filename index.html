@@ -1599,6 +1599,20 @@ dl.factsheet>div:last-child{border-bottom:0}
 @media (max-width:520px){.cd{margin-bottom:26px}.cd .cd-tiles{gap:5px}.cd .cd-n{width:min(19vw,74px);height:min(21vw,82px);font-size:min(10.5vw,40px);border-radius:13px}.cd .cd-sep{font-size:24px;margin-top:min(6vw,24px)}.cd .cd-l{font-size:9.5px;letter-spacing:.02em}}
 @media (prefers-reduced-motion:reduce){.cd .cd-n.tick b,.cd .cd-sep,.cd .tag:before{animation:none}}
 </style>
+<style id="gal-css">
+.m-gal{max-width:100%;min-width:0;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 22px;padding:0 0 8px;-webkit-overflow-scrolling:touch}
+.m-gal button{flex:0 0 auto;height:150px;padding:0;border:0;border-radius:12px;overflow:hidden;background:#e9ece9;scroll-snap-align:start;cursor:zoom-in}
+.m-gal img{height:150px;width:auto;display:block;object-fit:cover}
+.m-gal button:focus-visible{outline:3px solid var(--c,#B07D1F);outline-offset:2px}
+.m-xs{margin:0 0 22px}.m-xs p{margin:0 0 10px;font-size:16px}.m-xs h4{font-size:16px;margin:14px 0 6px}.m-xs ul{margin:0 0 10px;padding-left:20px;font-size:16px}.m-xs li{margin:0 0 4px}
+.glb{position:fixed;inset:0;z-index:9999;background:rgba(7,12,11,.92);display:flex;align-items:center;justify-content:center;padding:56px 64px}
+.glb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+.glb button{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;width:46px;height:46px;border-radius:50%;font-size:30px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.glb button:hover,.glb button:focus-visible{background:rgba(255,255,255,.28)}
+.glb-x{top:14px;right:14px}.glb-p{left:12px;top:50%;transform:translateY(-50%)}.glb-n{right:12px;top:50%;transform:translateY(-50%)}
+.glb-c{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#cfe;font:600 14px/1 var(--display)}
+@media (max-width:640px){.m-gal button,.m-gal img{height:120px}.glb{padding:56px 8px}}
+</style>
 <style id="open-css">
 .cd.cd-open{grid-template-columns:auto minmax(0,1fr) auto}
 .cd.cd-open .cd-side{padding-bottom:0}
@@ -2331,6 +2345,38 @@ const PT = o => (o && (o[lang] || o.en || o.it)) || "";
 const cnmX = x => { const o = COUNTRIES[x] || (typeof EU_ALL!=="undefined" && EU_ALL[x]) || {}; return o[lang] || o.en || x; };
 const lgX = x => { const o = LANGS[x] || {}; return o[lang] || o.en || x; };
 const SUBSEL = {};
+/* galleria foto e sezioni extra delle vetrine */
+const GAL_T = {"it": "Foto", "en": "Photos", "de": "Fotos", "fr": "Photos", "es": "Fotos", "pt": "Fotos", "nl": "Foto's", "pl": "Zdjęcia", "cs": "Fotografie", "sk": "Fotografie", "sl": "Fotografije", "hr": "Fotografije", "hu": "Fotók", "ro": "Fotografii", "bg": "Снимки", "el": "Φωτογραφίες", "da": "Billeder", "sv": "Bilder", "fi": "Kuvat", "et": "Fotod", "lv": "Foto", "lt": "Nuotraukos", "ga": "Grianghraif", "mt": "Ritratti"}, CLOSE_T = {"it": "Chiudi", "en": "Close", "de": "Schließen", "fr": "Fermer", "es": "Cerrar", "pt": "Fechar", "nl": "Sluiten", "pl": "Zamknij", "cs": "Zavřít", "sk": "Zavrieť", "sl": "Zapri", "hr": "Zatvori", "hu": "Bezárás", "ro": "Închide", "bg": "Затвори", "el": "Κλείσιμο", "da": "Luk", "sv": "Stäng", "fi": "Sulje", "et": "Sulge", "lv": "Aizvērt", "lt": "Uždaryti", "ga": "Dún", "mt": "Agħlaq"};
+const galImgs = e => (e.gal||[]).filter(g=>typeof g==="string" && IMG[g]).map(g=>IMG[g]);
+function galHtml(e){
+  const g = galImgs(e); if(!g.length) return "";
+  const lb = GAL_T[lang]||GAL_T.en;
+  return `<h3>${lb}</h3><div class="m-gal">${g.map((src,i)=>`<button type="button" data-gal="${e.id}" data-gi="${i}" aria-label="${lb} ${i+1}/${g.length}"><img src="${src}" alt="" loading="lazy"></button>`).join("")}</div>`;
+}
+function xsHtml(e){
+  if(!e.xs || !e.xs.length) return "";
+  return e.xs.map(s=>`<div class="m-xs"><h3>${esc(PT(s.h))}</h3>${(s.b||[]).map(b=>b.l?`${b.h?`<h4>${esc(PT(b.h))}</h4>`:""}<ul>${(b.l[lang]||b.l.en||b.l.it).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(PT(b))}</p>`).join("")}</div>`).join("");
+}
+function openGal(id,i){
+  const e = EX.find(x=>x.id===id); if(!e) return; const g = galImgs(e); if(!g.length) return;
+  let k = Math.max(0,Math.min(i,g.length-1));
+  const lb = document.createElement("div"); lb.className = "glb"; lb.setAttribute("role","dialog"); lb.setAttribute("aria-modal","true");
+  const prev = document.activeElement;
+  lb.innerHTML = `<button type="button" class="glb-x" aria-label="${CLOSE_T[lang]||CLOSE_T.en}">&times;</button><button type="button" class="glb-p" aria-label="&lsaquo;">&lsaquo;</button><img alt=""><button type="button" class="glb-n" aria-label="&rsaquo;">&rsaquo;</button><span class="glb-c"></span>`;
+  const img = lb.querySelector("img"), c = lb.querySelector(".glb-c");
+  const show = () => { img.src = g[k]; c.textContent = (k+1)+" / "+g.length; };
+  const close = () => { lb.remove(); document.removeEventListener("keydown",key,true); if(prev && prev.focus) prev.focus(); };
+  const key = ev => { if(ev.key==="Escape"){ ev.stopPropagation(); ev.preventDefault(); close(); } else if(ev.key==="ArrowRight"){ k=(k+1)%g.length; show(); } else if(ev.key==="ArrowLeft"){ k=(k-1+g.length)%g.length; show(); } };
+  lb.querySelector(".glb-x").onclick = close;
+  lb.querySelector(".glb-p").onclick = ev => { ev.stopPropagation(); k=(k-1+g.length)%g.length; show(); };
+  lb.querySelector(".glb-n").onclick = ev => { ev.stopPropagation(); k=(k+1)%g.length; show(); };
+  lb.onclick = ev => { if(ev.target===lb) close(); };
+  document.addEventListener("keydown",key,true);
+  if(g.length<2){ lb.querySelector(".glb-p").hidden = true; lb.querySelector(".glb-n").hidden = true; }
+  show(); document.body.appendChild(lb); lb.querySelector(".glb-x").focus();
+  track("galleria_aperta",{stand:id});
+}
+document.addEventListener("click", ev => { const b = ev.target.closest && ev.target.closest("[data-gal]"); if(b){ ev.preventDefault(); openGal(b.dataset.gal, +b.dataset.gi); } });
 const subName = s => PT(s && s.n);
 function curSub(e){ return (e.sub && (SUBSEL[e.id] || (e.sub[0]&&e.sub[0].k))) || null; }
 function subTabs(e){
@@ -2730,6 +2776,8 @@ function openStand(id,mode){
       <div>
         <h3>${t("m.story")}</h3>
         <p class="story">${esc(lang==="de"?D_DE[e.id]:e.d[lang])}</p>${T[lang]["tr.note"]?`<p class="tr-note">${esc(T[lang]["tr.note"])}</p>`:""}
+        ${galHtml(e)}
+        ${xsHtml(e)}
         <h3>${t("m.products")}</h3>
         ${subTabs(e)}
         <ul class="prods">${e.p.map((p,i)=>`<li class="pl"${p[2]?` data-sub="${p[2]}"`:""}${e.sub&&p[2]&&p[2]!==curSub(e)?" hidden":""}><button class="prod-btn" type="button" data-pi="${i}" aria-label="${t("pd.open")}: ${esc(p[0])}"><span class="pi">${pic(`prod-${e.id}-${i}`,"",icon(pcat(e,i),22))}</span><span><strong>${esc(p[0])}</strong><small>${p[1]?esc(fmtP(p[1])):""}${(PD[e.id+"-"+i]||{}).pr?`<span class="pr">${esc(PD[e.id+"-"+i].pr)}</span>`:""}</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></li>`).join("")}</ul>
