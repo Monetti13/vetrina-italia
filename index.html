@@ -3101,14 +3101,19 @@ function installLang(x){
   [COUNTRIES, typeof EU_ALL!=="undefined" ? EU_ALL : {}].forEach(O=>Object.keys(O).forEach(c=>{ let n=""; try{ n = R ? R.of(c) : ""; }catch(e){} O[c][x] = (n && n!==c) ? n : O[c].en; }));
   if(typeof LANGS!=="undefined") Object.keys(LANGS).forEach(l=>{ let n=""; try{ n = G ? G.of(l) : ""; }catch(e){} LANGS[l][x] = (n && n!==l) ? cap(n) : LANGS[l].en; });
   if(typeof SEND_TXT!=="undefined") SEND_TXT[x] = P.send || SEND_TXT.en;
-  /* i testi delle aziende non sono tradotti: nelle nuove lingue si leggono in inglese */
+  /* storie delle aziende e nomi delle sezioni: tradotti in vt/<lingua>.js; le schede prodotto restano in inglese */
+  const VT = (window.MERCATALE_VT||{})[x];
+  if(VT){ EX.forEach(e=>{ if(e.d && VT.d && VT.d[e.id]) e.d[x] = VT.d[e.id]; (e.sub||[]).forEach(s=>{ if(s.n && VT.s && VT.s[s.n.en]) s.n[x] = VT.s[s.n.en]; }); }); if(VT.n) o["tr.note"] = VT.n; }
   EX.forEach(e=>{ if(e.d && !e.d[x]) e.d[x] = e.d.en || e.d.it; });
   if(typeof PD!=="undefined") Object.keys(PD).forEach(k=>{ const d=PD[k]; ["d","a"].forEach(f=>{ if(d && d[f] && !d[f][x]) d[f][x] = d[f].en || d[f].it; }); });
   applyOV(x);
   return true;
 }
+function loadVT(x){
+  return new Promise(ok=>{ if((window.MERCATALE_VT||{})[x]) return ok(); const s=document.createElement("script"); s.src="vt/"+x+".js?v=1"; s.onload=()=>ok(); s.onerror=()=>ok(); document.head.appendChild(s); });
+}
 async function setLang(x){
-  if(!T[x]){ try{ await loadPack(); }catch(e){} if(!installLang(x)) x = "en"; }
+  if(!T[x]){ try{ await loadPack(); }catch(e){} if(x!=="it"&&x!=="en"&&x!=="de") await loadVT(x); if(!installLang(x)) x = "en"; }
   lang = x; try{ localStorage.setItem("vi-lang",lang); }catch(e){}
   renderText(); if(typeof track==="function") track("lingua",{lingua:lang});
 }
