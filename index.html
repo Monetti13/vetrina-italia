@@ -1095,7 +1095,6 @@ body{overflow-x:clip}
 .globe-wrap{position:relative;justify-self:end;width:122%;max-width:740px;aspect-ratio:1;margin:-90px -14% -110px 0;touch-action:pan-y}
 .globe-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent 100%);mask-image:radial-gradient(closest-side,#000 82%,transparent 100%)}
 .globe-wrap canvas.drag{cursor:grabbing}
-.globe-wrap canvas.hit{cursor:pointer}
 .globe-hint{position:absolute;left:50%;bottom:14%;white-space:nowrap;max-width:none;transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:999px;background:rgba(8,23,20,.72);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(6px);font-size:13px;color:#CFE3DD;text-align:center;max-width:86%;pointer-events:none}
 
 /* seats strip */
@@ -1681,7 +1680,6 @@ dl.factsheet>div:last-child{border-bottom:0}
         </div>
         <div class="globe-wrap hin" style="--d:2">
           <canvas id="globe" role="img" aria-label="Globe"></canvas>
-          <p class="globe-hint" data-i18n="globe.hint"></p>
         </div>
       </div>
       <aside class="cd cd-open hin" style="--d:5" id="cd">
@@ -1732,7 +1730,6 @@ dl.factsheet>div:last-child{border-bottom:0}
         </div>
         <div class="field opt"><label for="f-cat" data-i18n="f.cat"></label><select id="f-cat"></select></div>
         <div class="field opt"><label for="f-reg" data-i18n="f.reg"></label><select id="f-reg"></select></div>
-        <div class="field opt"><label for="f-exp" data-i18n="f.exp"></label><select id="f-exp"></select></div>
         <div class="field opt"><label for="f-moq" data-i18n="f.moq"></label><select id="f-moq"></select></div>
         <div class="certs opt" role="group" aria-labelledby="cert-lbl">
           <span class="lbl" id="cert-lbl" data-i18n="f.certs"></span>
@@ -2182,7 +2179,7 @@ window.FX = (function(){
       if(!running) draw(performance.now());
     });
     const end=ev=>{ if(!drag) return; const was=drag; drag=null; cv.classList.remove("drag"); idle=0;
-      if(moved<7 && ev.type==="pointerup"){ const h=hit(ev); if(h){ h.pin=performance.now()+2600; pick(h.c); } } };
+      if(moved<7 && ev.type==="pointerup"){ const h=hit(ev); if(h){ h.pin=performance.now()+2600; } } };
     cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end);
     cv.addEventListener("pointerleave",()=>{ ptx=pty=-1e5; if(hover){ hover=null; cv.classList.remove("hit"); } });
     if(FINE) addEventListener("pointermove",ev=>{ if(ev.pointerType && ev.pointerType!=="mouse") return; const r=cv.getBoundingClientRect(); if(!r.width || r.bottom<0 || r.top>innerHeight) return;
@@ -2407,10 +2404,10 @@ const T = {
   "pav.n":n=>n===1?"1 espositore":`${n} espositori`,"pav.regs":"Da",
   "how.title":"Per i buyer: tre passi, nessun costo","how.intro":"Importatori, distributori, enoteche e ristoranti usano Mercatale gratuitamente.",
   "how.s1t":"Filtra","how.s1":"Cerca per prodotto, regione, certificazioni e ordine minimo. La mappa ti mostra subito dove sono.",
-  "how.s2t":"Visita lo stand","how.s2":"Leggi la storia dell'azienda, i prodotti, i formati e i Paesi in cui esporta già.",
+  "how.s2t":"Visita lo stand","how.s2":"Leggi la storia dell'azienda, i prodotti e i formati.",
   "how.s3t":"Richiedi contatto","how.s3":"La richiesta arriva all'espositore, che ti risponde direttamente nella tua lingua.",
   "ex.title":"Il tuo stand davanti ai buyer europei, tutto l'anno","ex.intro":"Senza viaggi, senza allestimenti e senza commissioni sugli ordini.",
-  "ex.b1t":"Visibilità per Paese","ex.b1":"I buyer ti trovano per prodotto e regione, e vedono subito dove esporti già.",
+  "ex.b1t":"Visibilità per Paese","ex.b1":"I buyer ti trovano per prodotto e regione.",
   "ex.b2t":"Richieste dirette","ex.b2":"Le richieste dei buyer arrivano a te, con Paese e tipo di attività. Prezzi e ordini li tratti tu.",
   "ex.b3t":"Stand in tre lingue","ex.b3":"Ti aiutiamo a preparare scheda e prodotti in italiano, inglese e tedesco.",
   "ex.formt":"Richiedi uno dei posti di lancio","ex.co":"Azienda","ex.name":"Referente","ex.mail":"Email","ex.exp":"Paesi in cui esporti già (facoltativo)",
@@ -2446,10 +2443,10 @@ const T = {
   "pav.n":n=>n===1?"1 exhibitor":`${n} exhibitors`,"pav.regs":"From",
   "how.title":"For buyers: three steps, no fees","how.intro":"Importers, distributors, wine shops and restaurants use Mercatale for free.",
   "how.s1t":"Filter","how.s1":"Search by product, region, certifications and minimum order. The map shows you where they are.",
-  "how.s2t":"Visit the stand","how.s2":"Read the company story, products, formats and the countries it already exports to.",
+  "how.s2t":"Visit the stand","how.s2":"Read the company story, products and formats.",
   "how.s3t":"Request contact","how.s3":"Your request reaches the exhibitor, who replies to you directly in your language.",
   "ex.title":"Put your company in front of European buyers","ex.intro":"An online stand that works all year, with no travel or booth costs.",
-  "ex.b1t":"Visibility by country","ex.b1":"Buyers find you by product and region, and see where you already export.",
+  "ex.b1t":"Visibility by country","ex.b1":"Buyers find you by product and region.",
   "ex.b2t":"Direct requests","ex.b2":"Buyer requests come straight to you, with their country and business type. You agree prices and orders directly.",
   "ex.b3t":"A stand in three languages","ex.b3":"We help you prepare your profile and products in Italian, English and German.",
   "ex.formt":"Apply to exhibit","ex.co":"Company","ex.name":"Contact person","ex.mail":"Email","ex.exp":"Countries you already export to (optional)",
@@ -2485,10 +2482,10 @@ const T = {
   "pav.n":n=>n===1?"1 Aussteller":`${n} Aussteller`,"pav.regs":"Aus",
   "how.title":"Für Einkäufer: drei Schritte, keine Gebühren","how.intro":"Importeure, Händler, Weinhandlungen und Restaurants nutzen Mercatale kostenlos.",
   "how.s1t":"Filtern","how.s1":"Suchen Sie nach Produkt, Region, Zertifizierungen und Mindestbestellung. Die Karte zeigt sofort, wo die Erzeuger sind.",
-  "how.s2t":"Stand besuchen","how.s2":"Lesen Sie die Geschichte des Betriebs, Produkte, Formate und die Länder, in die er bereits exportiert.",
+  "how.s2t":"Stand besuchen","how.s2":"Lesen Sie die Geschichte des Betriebs, Produkte und Formate.",
   "how.s3t":"Kontakt anfragen","how.s3":"Ihre Anfrage geht an den Aussteller, der Ihnen direkt in Ihrer Sprache antwortet.",
   "ex.title":"Bringen Sie Ihr Unternehmen zu europäischen Einkäufern","ex.intro":"Ein Online-Stand, der das ganze Jahr arbeitet, ohne Reise- und Standkosten.",
-  "ex.b1t":"Sichtbarkeit nach Land","ex.b1":"Einkäufer finden Sie nach Produkt und Region und sehen sofort, wohin Sie bereits exportieren.",
+  "ex.b1t":"Sichtbarkeit nach Land","ex.b1":"Einkäufer finden Sie nach Produkt und Region.",
   "ex.b2t":"Direkte Anfragen","ex.b2":"Anfragen von Einkäufern kommen direkt zu Ihnen, mit Land und Geschäftsart. Preise und Bestellungen vereinbaren Sie selbst.",
   "ex.b3t":"Ein Stand in drei Sprachen","ex.b3":"Wir helfen Ihnen, Profil und Produkte auf Italienisch, Englisch und Deutsch vorzubereiten.",
   "ex.formt":"Als Aussteller bewerben","ex.co":"Unternehmen","ex.name":"Ansprechpartner","ex.mail":"E-Mail","ex.exp":"Länder, in die Sie bereits exportieren (optional)",
@@ -2706,7 +2703,6 @@ function fillSelects(){
   document.getElementById("f-reg").innerHTML = opt("",t("f.allR"))+regs.map(r=>opt(r,regLabel(r),state.reg===r)).join("");
   const cnm = c => { const o = COUNTRIES[c] || EU_ALL[c] || {}; return o[lang] || o.en || c; };
   const cs = Object.keys(COUNTRIES).concat(state.exp && !COUNTRIES[state.exp] && EU_ALL[state.exp] ? [state.exp] : []).sort((a,b)=>cnm(a).localeCompare(cnm(b)));
-  document.getElementById("f-exp").innerHTML = opt("",t("f.allC"))+cs.map(c=>opt(c,cnm(c),state.exp===c)).join("");
   document.getElementById("f-moq").innerHTML = ["","10","25","50"].map(v=>opt(v,t(v?"moq."+v:"moq.any"),state.moq===v)).join("");
   document.getElementById("cert-chips").innerHTML = CERTS.map(c=>`<button type="button" class="chip" data-cert="${c}" aria-pressed="${state.certs.has(c)}">${c}</button>`).join(" ");
   document.querySelectorAll("[data-cert]").forEach(b=>b.onclick=()=>{ const c=b.dataset.cert; state.certs.has(c)?state.certs.delete(c):state.certs.add(c); b.setAttribute("aria-pressed",state.certs.has(c)); apply(); });
@@ -2722,7 +2718,7 @@ function resetAll(){
 }
 
 document.getElementById("q").addEventListener("input",e=>{ state.q=e.target.value; apply(); });
-["cat","reg","exp","moq"].forEach(k=>document.getElementById("f-"+k).addEventListener("change",e=>{ state[k]=e.target.value; apply(); if(e.target.value) track("filtro",{tipo:k,valore:e.target.value}); }));
+["cat","reg","moq"].forEach(k=>document.getElementById("f-"+k).addEventListener("change",e=>{ state[k]=e.target.value; apply(); if(e.target.value) track("filtro",{tipo:k,valore:e.target.value}); }));
 document.getElementById("reset").onclick = resetAll; function goSearch(){ state.q=document.getElementById("q").value; apply(); document.getElementById("q").blur(); const m=document.getElementById("map"); setTimeout(()=>{ m.scrollIntoView({behavior:"smooth",block:"center"}); map.invalidateSize({pan:false}); },50); if(state.q) track("cerca",{testo:state.q}); } document.getElementById("go").onclick = goSearch; document.getElementById("q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); goSearch(); } });
 document.getElementById("ftoggle").onclick = ()=>{ const tb=document.getElementById("toolbar"); const on=tb.classList.toggle("show"); document.getElementById("ftoggle").setAttribute("aria-expanded",on); };
 
