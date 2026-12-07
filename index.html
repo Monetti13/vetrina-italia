@@ -3131,5 +3131,5 @@ renderText();
 })();
 </script>
 <script src="assistente.js"></script>
-</body>
+<script>(function(){function go(){var m=location.hash.match(/^#(V-\d+)$/i);if(!m||typeof openStand!=="function")return;var id=m[1].toUpperCase();var t=0;(function w(){if(window.VETRINE&&window.VETRINE.EX&&window.VETRINE.EX.some(function(x){return x.id===id})){openStand(id);}else if(t++<40){setTimeout(w,150);}})();}window.addEventListener("load",function(){setTimeout(go,300);});window.addEventListener("hashchange",go);})();</script></body>
 </html>
