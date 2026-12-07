@@ -2666,7 +2666,7 @@ function renderList(list){
             <span class="vc-info">
               <span class="vc-name">${esc(e.n)}</span>
               <span class="vc-meta">${esc(e.city)}, ${esc(regLabel(e.reg))}</span>
-              <span class="tags">${e.certs.map(c=>`<span class="tag cert">${c}</span>`).join("")}${e.exp.map(c=>`<span class="tag">${c}</span>`).join("")}</span>
+              <span class="tags">${e.certs.map(c=>`<span class="tag cert">${c}</span>`).join("")}</span>
             </span>
           </button>
           <button type="button" class="vc-flip" data-flip aria-label="${esc(t("card.flip"))}: ${esc(e.n)}" title="${esc(t("card.flip"))}">${flipIco}</button>
@@ -2675,7 +2675,6 @@ function renderList(list){
           <h4>${esc(e.n)}</h4>
           <p class="vc-story">${esc(lang==="de"?D_DE[e.id]:e.d[lang])}</p>
           <dl>
-            ${e.exp.length?`<div><dt>${t("m.exp")}</dt><dd>${e.exp.map(cnmX).join(", ")}</dd></div>`:""}
             ${e.moq?`<div><dt>${t("m.moq")}</dt><dd>${t("m.moqv",e.moq)}</dd></div>`:""}
           </dl>
           <button class="btn primary small" type="button" data-open="${e.id}">${t("visit")}</button>
@@ -2788,7 +2787,6 @@ function openStand(id,mode){
       <div>
         <dl class="factsheet">
           ${e.certs.length?`<div><dt>${t("m.certs")}</dt><dd>${esc(e.certs.join(", "))}</dd></div>`:""}
-          ${e.exp.length?`<div><dt>${t("m.exp")}</dt><dd>${e.exp.map(cnmX).join(", ")}</dd></div>`:""}
           <div><dt>${t("m.langs")}</dt><dd>${e.lg.map(lgX).join(", ")}</dd></div>
           ${e.moq?`<div><dt>${t("m.moq")}</dt><dd>${t("m.moqv",e.moq)}</dd></div>`:""}
           <div><dt>${t("m.where")}</dt><dd>${esc(e.city)}, ${esc(regLabel(e.reg))}</dd></div>
