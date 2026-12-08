@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Mercatale">
 <meta property="og:url" content="https://mercatale.eu/">
 <meta property="og:title" content="Mercatale, la fiera online del food e del vino italiano">
-<meta property="og:description" content="Aperta tutto l'anno. I buyer europei trovano i produttori italiani e li contattano direttamente. 50 posti per i primi produttori, con vantaggi esclusivi.">
+<meta property="og:description" content="Aperta tutto l'anno. I buyer europei trovano i produttori italiani e li contattano direttamente, senza commissioni.">
 <meta property="og:image" content="https://mercatale.eu/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -818,6 +818,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.ghost{border-color:var(--ink);background:transparent}
 .btn.ghost:hover{background:var(--ink);color:#fff}
 .btn.small{padding:8px 14px;font-size:15px;border-radius:10px}
+.pn:empty{display:none}
 .offer{margin:20px 0 0;padding:14px 18px;border-radius:14px;background:var(--ink);color:#fff;font-size:15.5px;line-height:1.5;max-width:760px}
 .offer strong{display:inline-block;margin:0 10px 2px 0;padding:3px 11px;border-radius:999px;background:#3DFFB0;color:#07070F;font:800 12px/1.4 var(--display);letter-spacing:.07em;text-transform:uppercase;vertical-align:1px}
 .offer a{color:#3DFFB0;font-weight:700}
@@ -1962,6 +1963,7 @@ window.FX = (function(){
   /* ---------- my application (saved in this browser) ---------- */
   function mine(){ try{ if(localStorage.getItem("vi-app-hide")) return null; const a=JSON.parse(localStorage.getItem("vi-applications")||"[]"); return a.length ? String(a[a.length-1].company||"") || null : null; }catch(e){ return null; } }
   function done(){
+    return; /* niente numero di posto: il limite dei 50 posti non c'è più */
     const ok=$("#ex-ok"), me=mine(); if(!ok || !me || $(".done-x",ok)) return;
     const taken=SEATS_TAKEN, total=SEATS_TOTAL; if(taken>=total) return;
     let h=""; for(let i=0;i<total;i++) h += i===taken ? '<i class="s mine"></i>' : `<i class="s${i<taken?" on":""}"></i>`;
@@ -2937,6 +2939,13 @@ Object.assign(T.de,{"seats.left":n=>n>0?`Noch ${n} frei.`:"Alle 50 Plätze sind 
  "ex.formt":"Einen der 50 Plätze anfragen","price.n1":"für die ersten 50 Erzeuger",
  "offer":"<strong>Die ersten 50 Erzeuger</strong>Nur 50 Plätze, mit exklusiven Vorteilen: 3 Monate kostenloser Stand, von uns eingerichtet, und keine Provision auf Bestellungen. Danach 49 € im Monat, jederzeit kündbar. <a href='#esponi'>Bewerben</a>",
  "full.t":"50 von 50: alle Plätze vergeben!","full.p":"Danke an die ersten 50 Erzeuger. Die Messe öffnet in Kürze.","full.x":"Schließen"});
+/* ---------- niente numero chiuso: i testi non parlano più dei primi 50 produttori ---------- */
+function noCap(o){ if(!o) return o;
+  if(typeof o["offer"]==="string"){ const s=o["offer"].replace(/^<strong>[\s\S]*?<\/strong>[^:]*:\s*/,""); o["offer"]=s.charAt(0).toLocaleUpperCase()+s.slice(1); }
+  if(typeof o["sticky"]==="string") o["ex.formt"]=o["sticky"];
+  o["price.n1"]="";
+  return o; }
+[T.it,T.en,T.de].forEach(noCap);
 function showFull(){
   if(SEATS_TAKEN<SEATS_TOTAL) return;
   const seatsEl=document.querySelector(".hero .seats"); if(!seatsEl) return;
@@ -3094,6 +3103,7 @@ function installLang(x){
   if(P.types) o["r.types"] = P.types;
   if(P.a && P.a.es){ o["dm.es"] = P.a.es; o["dm.esm"] = P.a.esm || o["dm.esm"]; }
   delete o["hero.rot"];
+  noCap(o);
   T[x] = o;
   const dn = type => { try{ return new Intl.DisplayNames([x],{type}); }catch(e){ return null; } };
   const R = dn("region"), G = dn("language"), cap = s => s.charAt(0).toUpperCase()+s.slice(1);
