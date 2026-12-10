@@ -991,7 +991,7 @@ dl.factsheet dd{margin:2px 0 0}
   .steps,.exhibit,.two{grid-template-columns:1fr}
   .m-head{grid-template-columns:72px 1fr;padding:22px 18px 18px;gap:14px}
   .m-photo{width:72px;height:72px}
-  .m-body{grid-template-columns:1fr;padding:20px 18px 24px}
+  .m-body{grid-template-columns:minmax(0,1fr);padding:20px 18px 24px}
   .scrim{padding:0}
   .modal{border-radius:0;min-height:100%}
   .legend{display:none}
@@ -2382,6 +2382,7 @@ function openGal(id,i){
   lb.onclick = ev => { if(ev.target===lb) close(); };
   document.addEventListener("keydown",key,true);
   if(g.length<2){ lb.querySelector(".glb-p").hidden = true; lb.querySelector(".glb-n").hidden = true; }
+  let sx=null,sy=0; lb.addEventListener("touchstart",ev=>{sx=ev.touches[0].clientX;sy=ev.touches[0].clientY},{passive:true}); lb.addEventListener("touchend",ev=>{if(sx===null)return;const dx=ev.changedTouches[0].clientX-sx,dy=ev.changedTouches[0].clientY-sy;sx=null;if(g.length>1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){k=(k+(dx<0?1:-1)+g.length)%g.length;show();}},{passive:true});
   show(); document.body.appendChild(lb); lb.querySelector(".glb-x").focus();
   track("galleria_aperta",{stand:id});
 }
@@ -2861,7 +2862,7 @@ function openProduct(e,i){
   });
   document.getElementById("p-back").onclick = ()=>{ focusPi=i; if(p[2]) SUBSEL[e.id]=p[2]; openStand(e.id); };
   document.getElementById("p-req").onclick = ()=>{ openStand(e.id); reqForm(e,"c",p[0]); };
-  modal.querySelectorAll(".p-gal [data-pg]").forEach(b=>b.onclick=()=>{let j=+b.dataset.pg;const o=document.createElement("div");o.className="p-lb";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");const draw=()=>{o.innerHTML=`<img src="${IMG[pgal[j]]}" alt=""><button type="button" class="x" aria-label="${t("m.close")}">&times;</button>${pgal.length>1?'<button type="button" class="pv" aria-label="&lsaquo;">&lsaquo;</button><button type="button" class="nx" aria-label="&rsaquo;">&rsaquo;</button>':""}`;o.querySelector(".x").onclick=close;const pv=o.querySelector(".pv"),nx=o.querySelector(".nx");if(pv){pv.onclick=ev=>{ev.stopPropagation();j=(j+pgal.length-1)%pgal.length;draw()};nx.onclick=ev=>{ev.stopPropagation();j=(j+1)%pgal.length;draw()};}};const close=()=>{o.remove();document.removeEventListener("keydown",kd);b.focus()};const kd=ev=>{if(ev.key==="Escape")close();if(ev.key==="ArrowRight"){j=(j+1)%pgal.length;draw()}if(ev.key==="ArrowLeft"){j=(j+pgal.length-1)%pgal.length;draw()}};o.onclick=ev=>{if(ev.target===o)close()};document.addEventListener("keydown",kd);draw();document.body.appendChild(o);o.querySelector(".x").focus();});
+  modal.querySelectorAll(".p-gal [data-pg]").forEach(b=>b.onclick=()=>{let j=+b.dataset.pg;const o=document.createElement("div");o.className="p-lb";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");const draw=()=>{o.innerHTML=`<img src="${IMG[pgal[j]]}" alt=""><button type="button" class="x" aria-label="${t("m.close")}">&times;</button>${pgal.length>1?'<button type="button" class="pv" aria-label="&lsaquo;">&lsaquo;</button><button type="button" class="nx" aria-label="&rsaquo;">&rsaquo;</button>':""}`;o.querySelector(".x").onclick=close;const pv=o.querySelector(".pv"),nx=o.querySelector(".nx");if(pv){pv.onclick=ev=>{ev.stopPropagation();j=(j+pgal.length-1)%pgal.length;draw()};nx.onclick=ev=>{ev.stopPropagation();j=(j+1)%pgal.length;draw()};}};const close=()=>{o.remove();document.removeEventListener("keydown",kd);b.focus()};const kd=ev=>{if(ev.key==="Escape")close();if(ev.key==="ArrowRight"){j=(j+1)%pgal.length;draw()}if(ev.key==="ArrowLeft"){j=(j+pgal.length-1)%pgal.length;draw()}};o.onclick=ev=>{if(ev.target===o)close()};let sx=null,sy=0;o.addEventListener("touchstart",ev=>{sx=ev.touches[0].clientX;sy=ev.touches[0].clientY},{passive:true});o.addEventListener("touchend",ev=>{if(sx===null)return;const dx=ev.changedTouches[0].clientX-sx,dy=ev.changedTouches[0].clientY-sy;sx=null;if(pgal.length>1&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){j=(j+(dx<0?1:-1)+pgal.length)%pgal.length;draw()}},{passive:true});document.addEventListener("keydown",kd);draw();document.body.appendChild(o);o.querySelector(".x").focus();});
   modal.scrollTop = 0; scrim.scrollTop = 0; FX.modal(false);
   document.getElementById("p-back").focus();
 }
