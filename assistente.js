@@ -433,7 +433,7 @@ function known(id){ return EX.some(function(e){return e.id===id;}); }
 function saveSel(){ try{ localStorage.setItem("mercatale_sel", JSON.stringify(sel)); }catch(err){} }
 
 function labels(){
-  box.querySelector(".as-l").textContent = tr("lbl"); $q.placeholder = tr("ph"); box.querySelector("#as-go").textContent = tr("go");
+  box.querySelector(".as-l").textContent = (typeof t==="function" && T[lang] && T[lang]["f.search"]) ? t("f.search") : tr("lbl"); $q.placeholder = tr("ph"); box.querySelector("#as-go").textContent = tr("go");
   $mic.setAttribute("aria-label", tr("mic")); $mic.title = tr("mic"); $vl.setAttribute("aria-label", tr("vl")); $vl.title = tr("vl");
   box.querySelector("#as-ex").innerHTML = '<span>'+esc(tr("try"))+'</span>'+tr("ex").map(function(x){ return '<button type="button" data-ex="'+esc(x)+'">'+esc(x)+'</button>'; }).join("");
   box.querySelectorAll("[data-ex]").forEach(function(b){ b.onclick = function(){ $q.value = b.dataset.ex; run(); }; });
@@ -504,7 +504,14 @@ function done(P, via){
 }
 function run(){
   var text = $q.value.trim().slice(0,CFG.maxLen); $hint.textContent = "";
-  if(!text){ render(null); return; }
+  /* un solo campo: prima il nome di un'azienda o di un prodotto (mappa e galleria), poi la richiesta descritta a parole */
+  var uni = (typeof state!=="undefined" && typeof filtered==="function" && typeof goSearch==="function"), qf = uni ? document.getElementById("q") : null;
+  if(!text){ render(null); if(uni && state.q){ state.q = ""; qf.value = ""; apply(); } return; }
+  if(uni){
+    var was = state.q; state.q = text; var n = filtered().length;
+    if(n){ qf.value = text; render(null); goSearch(); $hint.innerHTML = t("count", n); return; }
+    state.q = ""; qf.value = ""; if(was) apply();
+  }
   var hl = spoke || ($vl.value ? $vl.value.slice(0,2) : String(navigator.language||"").slice(0,2).toLowerCase());
   var P = parse(text, hl), other = spoke && ["it","en","de"].indexOf(spoke)<0;
   if(!CFG.ai || !(isEmpty(P) || P.unused.length || other)){ done(P,"regole"); return; }
@@ -516,6 +523,7 @@ function run(){
     .catch(function(){ clearTimeout(tm); $hint.textContent = ""; done(P,"regole"); });
 }
 box.querySelector("#as-go").onclick = run;
+var rs0 = document.getElementById("reset"); if(rs0) rs0.addEventListener("click", function(){ $q.value = ""; $hint.textContent = ""; render(null); });
 $q.addEventListener("keydown", function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); run(); } });
 $q.addEventListener("input", function(ev){ if(ev.isTrusted && !rec) spoke = ""; });
 
