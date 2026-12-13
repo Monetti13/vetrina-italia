@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <rect width="600" height="400" fill="#1F4D2B"/>
+  <rect x="18" y="18" width="564" height="364" fill="none" stroke="#E7C53A" stroke-width="3"/>
+  <g transform="translate(300 92)" fill="#E7C53A">
+    <path d="M-34 0c8-14 18-24 18-34-10 2-18 14-18 34z" opacity=".0"/>
+    <path d="M0 -38c12 16 24 30 24 44a24 24 0 0 1-48 0c0-14 12-28 24-44z"/>
+    <path d="M-62 4c10 10 22 14 34 12-6-12-18-18-34-12z" fill="#8DB35A"/>
+    <path d="M62 4c-10 10-22 14-34 12 6-12 18-18 34-12z" fill="#8DB35A"/>
+  </g>
+  <text x="300" y="196" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="62" font-weight="700" fill="#FFFFFF" letter-spacing="6">IRPINIA</text>
+  <text x="300" y="246" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="30" font-style="italic" fill="#E7C53A">Colline dell'Ufita</text>
+  <line x1="170" y1="276" x2="430" y2="276" stroke="#8DB35A" stroke-width="2"/>
+  <text x="300" y="314" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="19" fill="#FFFFFF" letter-spacing="3">OLIO EXTRAVERGINE DI OLIVA</text>
+  <text x="300" y="350" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="700" fill="#E7C53A" letter-spacing="8">D.O.P.</text>
+</svg>
