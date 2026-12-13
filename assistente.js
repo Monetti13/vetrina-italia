@@ -402,6 +402,7 @@ var css = ".as{margin:6px 0 22px;padding:20px;border:1.5px solid #CFE0D8;border-
 ".as-bar input:focus{outline:2px solid #1E5B47;outline-offset:1px}.as-mic{flex:none;width:48px;border:1.5px solid #B9CEC4;border-radius:12px;background:#fff;color:#1E5B47;cursor:pointer;display:grid;place-items:center}"+
 ".as-vl{flex:none;max-width:118px;padding:0 6px;border:1.5px solid #B9CEC4;border-radius:12px;background:#fff;color:#17302E;font:inherit;font-size:14px}.as-mic.on{background:#C0392B;border-color:#C0392B;color:#fff;animation:aspulse 1.1s ease-in-out infinite}@keyframes aspulse{50%{opacity:.6}}"+
 ".as-go{flex:none;padding:0 20px;border:0;border-radius:12px;background:#1E5B47;color:#fff;font:700 16px var(--body,system-ui);cursor:pointer}"+
+"#esplora .as{margin-bottom:30px}#esplora .as .toolbar.in-as{background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:16px 0 0;padding-top:16px;border-top:1px solid #E1EAE5}"+
 ".as-hint{margin:8px 0 0;font-size:14px;color:#7A5300;min-height:0}.as-hint:empty{display:none}"+
 ".as-ex{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:#4A5F5B}.as-ex button,.as-chip{border:1px solid #CFE0D8;background:#F1F6F3;color:#17302E;border-radius:999px;padding:5px 11px;font:inherit;font-size:14px;cursor:pointer}"+
 ".as-out{margin-top:14px}.as-got{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin-bottom:8px}.as-chip b{font-weight:700}.as-chip i{font-style:normal;margin-left:6px;color:#7A8C86}"+
@@ -425,6 +426,8 @@ if(!host || !tb) { window.ASSIST = {parse:parse, match:match, profilo:profilo, p
 var box = document.createElement("div"); box.className = "as"; box.id = "as";
 box.innerHTML = '<label class="as-l" for="as-q"></label><div class="as-bar"><input id="as-q" type="text" maxlength="'+CFG.maxLen+'" autocomplete="off" enterkeyhint="search"><select id="as-vl" class="as-vl" hidden></select><button type="button" class="as-mic" id="as-mic" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button type="button" class="as-go" id="as-go"></button></div><p class="as-hint" id="as-hint" role="status"></p><div class="as-ex" id="as-ex"></div><div class="as-out" id="as-out" aria-live="polite"></div><div class="as-sel" id="as-sel"></div>';
 host.insertBefore(box, tb);
+/* un solo riquadro: i filtri stanno dentro la ricerca */
+box.insertBefore(tb, box.querySelector("#as-out")); tb.classList.add("in-as");
 var $q = box.querySelector("#as-q"), $out = box.querySelector("#as-out"), $sel = box.querySelector("#as-sel"), $hint = box.querySelector("#as-hint"), $mic = box.querySelector("#as-mic"), $vl = box.querySelector("#as-vl");
 var last = null, sel = [], shared = false, spoke = "";
 try{ sel = JSON.parse(localStorage.getItem("mercatale_sel")||"[]").filter(function(x){return typeof x==="string";}); }catch(err){ sel = []; }
