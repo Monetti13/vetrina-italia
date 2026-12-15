@@ -194,7 +194,9 @@ function molla(e){
     setTimeout(function(){ mosso = false; },60);
   }
 }
-scena.addEventListener("pointerup",molla); scena.addEventListener("pointercancel",molla); scena.addEventListener("lostpointercapture",molla);
+/* niente "lostpointercapture": col dito il browser cattura il tocco sul banco, e quando la cattura passa alla fila
+   quell'evento risale fin qui e chiuderebbe il trascinamento appena iniziato */
+scena.addEventListener("pointerup",molla); scena.addEventListener("pointercancel",molla);
 scena.addEventListener("dragstart",function(e){ e.preventDefault(); });
 var tRuota = 0;
 scena.addEventListener("wheel",function(e){
@@ -363,7 +365,7 @@ function webglOk(){ try{ var c = document.createElement("canvas"); return !!(win
 var mapcol = $(".mapcol");
 function caricaMappa(){
   if(caricaMappa.fatto || !mapcol || !webglOk()) return; caricaMappa.fatto = true;
-  var s = document.createElement("script"); s.src = "mappa3d.js?v=20261215"; s.async = true;
+  var s = document.createElement("script"); s.src = "mappa3d.js?v=20261215b"; s.async = true;
   s.onload = function(){ try{ if(window.Mappa3D) Mappa3D.avvia(mapcol); }catch(err){ mapcol.classList.remove("m3-on"); } };
   document.head.appendChild(s);
 }

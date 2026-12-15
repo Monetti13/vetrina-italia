@@ -293,7 +293,7 @@ function avvia(mapcol){
     if(!g.mosso && e && e.type==="pointerup"){ var R = raggio(e.clientX,e.clientY); if(popId) chiudiPop(); if(R) scegli(R.nome); }
     chiedi();
   }
-  cv.addEventListener("pointerup",su); cv.addEventListener("pointercancel",su); cv.addEventListener("lostpointercapture",su);
+  cv.addEventListener("pointerup",su); cv.addEventListener("pointercancel",su);
   cv.addEventListener("pointerleave",function(){ par.taz = 0; par.tel = 0; if(sopra && REGN[sopra]) REGN[sopra]._s = 0; sopra = ""; host.classList.remove("punta"); etich.classList.add("via"); chiedi(); });
   var tS = 0;
   window.addEventListener("scroll",function(){ if(tS || RM) return; tS = requestAnimationFrame(function(){ tS = 0; var r = host.getBoundingClientRect(), vh = window.innerHeight; if(r.bottom<0 || r.top>vh) return;

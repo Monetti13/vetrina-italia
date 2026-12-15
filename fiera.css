@@ -6,7 +6,7 @@
 /* 1. Padiglioni: la fila dei banchi                                   */
 /* ------------------------------------------------------------------ */
 .fiera-on #pavs{display:none}
-.corso{position:relative;margin:0 -24px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.corso{position:relative;margin:0 -24px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .corso[hidden]{display:none}
 .corso-scena{position:relative;height:520px;overflow:hidden;perspective:1150px;perspective-origin:50% 36%;touch-action:pan-y;cursor:grab;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
