@@ -1831,7 +1831,7 @@ dl.factsheet>div:last-child{border-bottom:0}
 <footer>
   <div class="wrap">
     <span class="fcontact"><a href="mailto:info@mercatale.eu">info@mercatale.eu</a><a href="https://www.instagram.com/mercatale_/" rel="noopener">Instagram @mercatale_</a><a href="https://it.trustpilot.com/review/mercatale.eu" rel="noopener">Trustpilot</a></span>
-    <span><button type="button" class="pv-link" id="pv-open" data-i18n="foot.pv"></button> · <button type="button" class="pv-link" id="ck-open">Cookie</button> · Mercatale, 2026</span>
+    <span><button type="button" class="pv-link" id="pv-open" data-i18n="foot.pv"></button> · <button type="button" class="pv-link" id="ck-open">Cookie</button> · Mercatale, 2026 · <span data-i18n="foot.op"></span></span>
     <span class="tr-auto" id="tr-auto" hidden></span>
   </div>
 </footer>
@@ -1870,7 +1870,7 @@ dl.factsheet>div:last-child{border-bottom:0}
 
   <hr style="border:0;border-top:1px solid #DDE4E0;margin:28px 0 8px">
   <h3>In short (English)</h3>
-  <p>The data controller is the sole proprietorship with Italian VAT number 15300711007, based in Rome, reachable at info@mercatale.eu (full details in the Italian version above). This site uses no profiling cookies. Visit statistics are anonymous and cookieless (Umami). Only if you accept in the cookie banner do we also use Google Analytics 4 (Google Ireland Limited), which sets the Google cookies _ga and _ga_* for up to two years (legal basis: consent, Art. 6.1.a GDPR); you can change your choice at any time from the Cookies link in the footer. If you fill in the forms on this site or our Google Form, or email us, we use the data you provide (name, company, email, country, message and, if given, phone) only to assess your application and get back to you (Art. 6.1.b GDPR), and keep them for up to 24 months. Exhibitors currently shown are fictional examples. You may access, correct or delete your data at any time and lodge a complaint with your data protection authority.</p>
+  <p>The data controller is the sole proprietorship with Italian VAT number 15300711007, based in Rome, reachable at info@mercatale.eu (full details in the Italian version above). This site uses no profiling cookies. Visit statistics are anonymous and cookieless (Umami). Only if you accept in the cookie banner do we also use Google Analytics 4 (Google Ireland Limited), which sets the Google cookies _ga and _ga_* for up to two years (legal basis: consent, Art. 6.1.a GDPR); you can change your choice at any time from the Cookies link in the footer. If you fill in the forms on this site or our Google Form, or email us, we use the data you provide (name, company, email, country, message and, if given, phone) only to assess your application and get back to you (Art. 6.1.b GDPR), and keep them for up to 24 months. You may access, correct or delete your data at any time and lodge a complaint with your data protection authority.</p>
  </div>
 </div>
 
@@ -2405,7 +2405,7 @@ const T = {
   "hero.cta1":"Richiedi il tuo stand","hero.cta2":"Sono un buyer","hero.alt":"Una fiera del food italiano in una piazza storica: banchi di vino, olio, formaggi, salumi, pasta, dolci, conserve e caffè","hero.video":"Video: come funziona Mercatale, 45 secondi",
   "facts":(n,r,c)=>`<strong>Anteprima:</strong> ${n} stand di esempio da ${r} regioni, per mostrarti come sarà il tuo. <strong>La fiera apre a breve</strong> con le prime aziende.`,
   "offer":"<strong>Offerta di lancio</strong>Prime 30 aziende: stand gratis per 3 mesi, lo prepariamo noi. Poi 49 € al mese, disdici quando vuoi.",
-  "f.search":"Cerca un'azienda o un prodotto","f.cat":"Padiglione","f.reg":"Regione","f.exp":"Esporta già in","f.moq":"Ordine minimo","f.certs":"Certificazioni","f.reset":"Azzera filtri","f.go":"Cerca","demo.tag":"Stand di esempio","demo.m":"Azienda di fantasia: questo stand è un esempio di come apparirà la tua azienda in fiera.","foot.pv":"Privacy",
+  "f.search":"Cerca un'azienda o un prodotto","f.cat":"Padiglione","f.reg":"Regione","f.exp":"Esporta già in","f.moq":"Ordine minimo","f.certs":"Certificazioni","f.reset":"Azzera filtri","f.go":"Cerca","demo.tag":"Stand di esempio","demo.m":"Azienda di fantasia: questo stand è un esempio di come apparirà la tua azienda in fiera.","foot.pv":"Privacy","foot.op":"Gestito da ditta individuale, P.IVA 15300711007",
   "f.all":"Tutti","f.allR":"Tutte le regioni","f.allC":"Tutti i Paesi","moq.any":"Qualsiasi","moq.10":"Fino a 10 cartoni","moq.25":"Fino a 25 cartoni","moq.50":"Fino a 50 cartoni",
   "f.toggle":n=>n?`Filtri (${n})`:"Filtri","count":n=>`<strong>${n}</strong> ${n===1?"stand":"stand"}`,
   "empty.t":"Nessuno stand con questi filtri","empty.p":"Togli un filtro o azzera la ricerca per vedere altri espositori.",
@@ -2444,7 +2444,7 @@ const T = {
   "hero.cta1":"Explore the fair","hero.cta2":"Exhibit your company","hero.alt":"An Italian food fair in a historic piazza: stalls with wine, olive oil, cheese, cured meats, pasta, sweets, preserves and coffee","hero.video":"Video: how Mercatale works, 45 seconds",
   "facts":(n,r,c)=>`<strong>Preview:</strong> ${n} sample stands from ${r} regions show how the fair works. <strong>The fair opens soon</strong> with its first producers.`,
   "offer":"<strong>For producers</strong>The first 30 companies get a free stand for 3 months, set up by us. Then €49 a month, cancel anytime. <a href='#esponi'>Apply</a>",
-  "f.search":"Search a company or product","f.cat":"Pavilion","f.reg":"Region","f.exp":"Already exports to","f.moq":"Minimum order","f.certs":"Certifications","f.reset":"Clear filters","f.go":"Search","demo.tag":"Sample stand","demo.m":"Fictional company: this stand shows how your business will look at the fair.","foot.pv":"Privacy",
+  "f.search":"Search a company or product","f.cat":"Pavilion","f.reg":"Region","f.exp":"Already exports to","f.moq":"Minimum order","f.certs":"Certifications","f.reset":"Clear filters","f.go":"Search","demo.tag":"Sample stand","demo.m":"Fictional company: this stand shows how your business will look at the fair.","foot.pv":"Privacy","foot.op":"Run by a sole proprietorship, P.IVA 15300711007",
   "f.all":"All","f.allR":"All regions","f.allC":"All countries","moq.any":"Any","moq.10":"Up to 10 cases","moq.25":"Up to 25 cases","moq.50":"Up to 50 cases",
   "f.toggle":n=>n?`Filters (${n})`:"Filters","count":n=>`<strong>${n}</strong> ${n===1?"stand":"stands"}`,
   "empty.t":"No stands match these filters","empty.p":"Remove a filter or clear the search to see more exhibitors.",
@@ -2483,7 +2483,7 @@ const T = {
   "hero.cta1":"Messe erkunden","hero.cta2":"Als Aussteller bewerben","hero.alt":"Eine italienische Food-Messe auf einer historischen Piazza: Stände mit Wein, Olivenöl, Käse, Wurstwaren, Pasta, Süßem, Konserven und Kaffee","hero.video":"Video: So funktioniert Mercatale, 45 Sekunden",
   "facts":(n,r,c)=>`<strong>Vorschau:</strong> ${n} Beispielstände aus ${r} Regionen zeigen, wie die Messe funktioniert. <strong>Die Messe öffnet in Kürze</strong> mit den ersten Erzeugern.`,
   "offer":"<strong>Für Erzeuger</strong>Die ersten 30 Unternehmen erhalten 3 Monate lang einen kostenlosen Stand, von uns eingerichtet. Danach 49 € im Monat, jederzeit kündbar. <a href='#esponi'>Bewerben</a>",
-  "f.search":"Firma oder Produkt suchen","f.cat":"Halle","f.reg":"Region","f.exp":"Exportiert bereits nach","f.moq":"Mindestbestellung","f.certs":"Zertifizierungen","f.reset":"Filter zurücksetzen","f.go":"Suchen","demo.tag":"Beispielstand","demo.m":"Fiktives Unternehmen: Dieser Stand zeigt, wie Ihr Betrieb auf der Messe aussehen wird.","foot.pv":"Datenschutz",
+  "f.search":"Firma oder Produkt suchen","f.cat":"Halle","f.reg":"Region","f.exp":"Exportiert bereits nach","f.moq":"Mindestbestellung","f.certs":"Zertifizierungen","f.reset":"Filter zurücksetzen","f.go":"Suchen","demo.tag":"Beispielstand","demo.m":"Fiktives Unternehmen: Dieser Stand zeigt, wie Ihr Betrieb auf der Messe aussehen wird.","foot.pv":"Datenschutz","foot.op":"Betrieben von einem Einzelunternehmen, P.IVA 15300711007",
   "f.all":"Alle","f.allR":"Alle Regionen","f.allC":"Alle Länder","moq.any":"Beliebig","moq.10":"Bis 10 Kartons","moq.25":"Bis 25 Kartons","moq.50":"Bis 50 Kartons",
   "f.toggle":n=>n?`Filter (${n})`:"Filter","count":n=>`<strong>${n}</strong> ${n===1?"Stand":"Stände"}`,
   "empty.t":"Keine Stände mit diesen Filtern","empty.p":"Entfernen Sie einen Filter oder leeren Sie die Suche, um weitere Aussteller zu sehen.",
@@ -3091,7 +3091,7 @@ function applyOV(x){
 ["it","en","de"].forEach(applyOV);
 let packP = null;
 function loadPack(){
-  if(!packP) packP = new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="lingue.js?v=2"; s.onload=()=>ok(); s.onerror=()=>{ packP=null; ko(); }; document.head.appendChild(s); });
+  if(!packP) packP = new Promise((ok,ko)=>{ const s=document.createElement("script"); s.src="lingue.js?v=3"; s.onload=()=>ok(); s.onerror=()=>{ packP=null; ko(); }; document.head.appendChild(s); });
   return packP;
 }
 function installLang(x){
