@@ -1649,6 +1649,32 @@ dl.factsheet>div:last-child{border-bottom:0}
 #as #as-ex{display:none!important}
 </style>
 <link rel="stylesheet" href="fiera.css?v=20261215b">
+<style>
+.voci{padding:76px 0 30px}
+.voci h2{font-size:clamp(30px,3.6vw,46px);line-height:1.04;font-weight:800;margin:0 0 10px}
+.voci .voci-sub{margin:0 0 30px;color:var(--ink-2);font-size:17px}
+.voci .voci-sub a{color:var(--bottle);font-weight:700}
+.voci-riga{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 24px 26px;margin:0 -24px;scrollbar-width:none}
+.voci-riga::-webkit-scrollbar{display:none}
+.voce{flex:0 0 min(84vw,400px);scroll-snap-align:center;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 22px 44px -30px rgba(23,48,46,.55);display:flex;flex-direction:column}
+.voce-foto{position:relative;min-height:330px;padding:26px 26px 30px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background-color:var(--c);background-size:cover;background-position:center}
+.voce-foto:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,29,26,.30),rgba(10,29,26,.78))}
+.voce-foto>*{position:relative}
+.voce-cat{position:absolute!important;left:26px;top:22px;font:700 14px var(--body);letter-spacing:.02em;opacity:.95}
+.voce-stelle{display:flex;gap:3px;margin-bottom:14px}
+.voce-stelle i{width:22px;height:22px;background:#00B67A;display:grid;place-items:center;font-style:normal;font-size:14px;line-height:1;color:#fff}
+.voce blockquote{margin:0;font:800 clamp(25px,6.4vw,31px)/1.14 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.voce-sotto{padding:22px 26px 24px;display:flex;flex-direction:column;gap:14px;flex:1}
+.voce-logo{height:84px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer}
+.voce-logo img{max-height:84px;max-width:210px;object-fit:contain}
+.voce-logo b{font:800 24px var(--display);color:var(--ink)}
+.voce-chi{margin:0;color:var(--ink-2);font-size:15.5px;line-height:1.4;border-top:1px solid #E1EAE5;padding-top:14px}
+.voce-chi b{color:var(--ink)}
+.voce-link{margin-top:auto;display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);text-decoration:none;font-size:15.5px}
+.voce-link span{width:34px;height:34px;border-radius:50%;background:var(--mint);display:grid;place-items:center;transition:transform .25s var(--ease)}
+.voce-link:hover span{transform:translateX(4px)}
+@media (min-width:1101px){.voci-riga{overflow:visible;margin:0;padding:6px 0 26px}.voce{flex:1 1 0;min-width:0}.voce blockquote{font-size:25px}.voce-foto{min-height:300px}}
+</style>
 </head>
 <body>
 <div class="fx-progress" aria-hidden="true"></div>
@@ -1744,6 +1770,14 @@ dl.factsheet>div:last-child{border-bottom:0}
           <div class="legend" id="legend" aria-hidden="true"></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="voci" id="recensioni" aria-labelledby="voci-title">
+    <div class="wrap">
+      <h2 id="voci-title"></h2>
+      <p class="voci-sub"><span id="voci-sub"></span> <a href="https://it.trustpilot.com/review/mercatale.eu" rel="noopener" target="_blank">Trustpilot</a></p>
+      <div class="voci-riga" id="voci-riga"></div>
     </div>
   </section>
 
@@ -3151,6 +3185,28 @@ renderText();
 </script>
 <script src="assistente.js?v=20261214"></script>
 <script src="fiera.js?v=20261215b"></script>
+<script>(function(){
+var TR={"it":["Cosa dicono i produttori","Recensioni pubbliche, le trovate tutte su","Leggi la recensione"],"en":["What producers say","Public reviews, read them all on","Read the review"],"de":["Was die Produzenten sagen","Öffentliche Bewertungen, alle zu lesen auf","Bewertung lesen"],"fr":["Ce que disent les producteurs","Avis publics, à lire tous sur","Lire l’avis"],"es":["Lo que dicen los productores","Reseñas públicas, léelas todas en","Leer la reseña"],"pt":["O que dizem os produtores","Avaliações públicas, leia todas em","Ler a avaliação"],"nl":["Wat producenten zeggen","Openbare reviews, lees ze allemaal op","Lees de review"],"pl":["Co mówią producenci","Publiczne opinie, wszystkie dostępne na","Przeczytaj opinię"],"cs":["Co říkají výrobci","Veřejné recenze, všechny najdete na","Přečíst recenzi"],"sk":["Čo hovoria výrobcovia","Verejné recenzie, všetky nájdete na","Prečítať recenziu"],"sl":["Kaj pravijo proizvajalci","Javne ocene, vse si preberite na","Preberi oceno"],"hr":["Što kažu proizvođači","Javne recenzije, sve pročitajte na","Pročitaj recenziju"],"ro":["Ce spun producătorii","Recenzii publice, le găsiți pe toate pe","Citește recenzia"],"bg":["Какво казват производителите","Публични отзиви, всички са в","Прочетете отзива"],"el":["Τι λένε οι παραγωγοί","Δημόσιες κριτικές, διαβάστε τις όλες στο","Διαβάστε την κριτική"],"hu":["Mit mondanak a termelők","Nyilvános értékelések, mind elolvasható itt:","Értékelés elolvasása"],"fi":["Mitä tuottajat sanovat","Julkiset arvostelut, lue kaikki:","Lue arvostelu"],"sv":["Vad producenterna säger","Offentliga omdömen, läs alla på","Läs omdömet"],"da":["Hvad producenterne siger","Offentlige anmeldelser, læs dem alle på","Læs anmeldelsen"],"et":["Mida tootjad ütlevad","Avalikud arvustused, loe kõiki:","Loe arvustust"],"lv":["Ko saka ražotāji","Publiskas atsauksmes, visas lasāmas","Lasīt atsauksmi"],"lt":["Ką sako gamintojai","Viešos apžvalgos, visas rasite","Skaityti apžvalgą"],"ga":["Cad a deir na táirgeoirí","Léirmheasanna poiblí, léigh iad ar fad ar","Léigh an léirmheas"],"mt":["X’jgħidu l-produtturi","Reviżjonijiet pubbliċi, aqrahom kollha fuq","Aqra r-reviżjoni"]},V=[{"id":"V-100","q":"Un’iniziativa che merita di essere conosciuta e sostenuta!","chi":"Terre di Chiana","f":"terre-di-chiana"},{"id":"V-96","q":"Un servizio eccellente, professionalità e rapidità straordinarie!","chi":"Domenico D’Oria","f":"olio-doria"},{"id":"","q":"Straordinario progetto. Sembra un sogno che si realizza.","chi":"Mimmo Simonelli","az":"Tipici Foods Italy","luogo":"Calabria","logo":"https://tipicifoodsitaly.it/wp-content/uploads/2026/05/tipici_logo_completoQR.jpg","c":"#17302E","f":"tipici"},{"id":"V-90","q":"Ottima iniziativa per lo sviluppo dei piccoli produttori.","chi":"Ottavio","f":"mannaterracqua"}],U="https://it.trustpilot.com/review/mercatale.eu";
+function e2(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function disegna(){
+  var L=TR[typeof lang!=="undefined"?lang:"it"]||TR.en,r=document.getElementById("voci-riga");if(!r)return;
+  document.getElementById("voci-title").textContent=L[0];document.getElementById("voci-sub").textContent=L[1];
+  r.innerHTML=V.map(function(v){
+    var e=null;if(v.id&&typeof EX!=="undefined")for(var i=0;i<EX.length;i++)if(EX[i].id===v.id){e=EX[i];break;}
+    var az=v.az||(e?e.n:""),col=v.c||(e&&CATS[e.cat]?CATS[e.cat].c:"#17302E"),logo=v.logo||(e&&IMG["logo-"+e.id])||"";
+    var cat=e?(catName(e.cat)+" · "+regLabel(e.reg)):(v.luogo||"");
+    return '<article class="voce"><div class="voce-foto" lang="it" style="--c:'+col+';background-image:url(img/recensioni/'+v.f+'.webp)"><span class="voce-cat">'+e2(cat)+'</span>'+
+      '<div class="voce-stelle" aria-label="5/5"><i>★</i><i>★</i><i>★</i><i>★</i><i>★</i></div><blockquote>“'+e2(v.q)+'”</blockquote></div>'+
+      '<div class="voce-sotto"><button type="button" class="voce-logo"'+(e?' data-apri="'+v.id+'"':'')+' aria-label="'+e2(az)+'">'+(logo?'<img src="'+e2(logo)+'" alt="'+e2(az)+'" loading="lazy" decoding="async" onerror="this.outerHTML=\'<b>\'+this.alt+\'</b>\'">':'<b>'+e2(az)+'</b>')+'</button>'+
+      '<p class="voce-chi"><b>'+e2(v.chi)+'</b>'+(v.chi!==az?', '+e2(az):'')+'</p>'+
+      '<a class="voce-link" href="'+U+'" target="_blank" rel="noopener">'+e2(L[2])+' <span aria-hidden="true">→</span></a></div></article>';
+  }).join("");
+  [].forEach.call(r.querySelectorAll("[data-apri]"),function(b){b.onclick=function(){if(typeof openStand==="function")openStand(b.getAttribute("data-apri"));};});
+}
+disegna();document.addEventListener("mercatale:lang",disegna);
+var _s=window.setLang;if(typeof _s==="function")window.setLang=function(){var p=_s.apply(this,arguments);if(p&&p.then)p.then(disegna);else disegna();return p;};
+})();</script>
+
 <script>(function(){function go(){var m=location.hash.match(/^#(V-\d+)$/i);if(!m||typeof openStand!=="function")return;var id=m[1].toUpperCase();var t=0;(function w(){if(window.VETRINE&&window.VETRINE.EX&&window.VETRINE.EX.some(function(x){return x.id===id})){openStand(id);}else if(t++<40){setTimeout(w,150);}})();}window.addEventListener("load",function(){setTimeout(go,300);});window.addEventListener("hashchange",go);})();</script>
 <style>#ck{position:fixed;left:16px;right:16px;bottom:16px;z-index:5000;max-width:760px;margin:0 auto;background:#081714;color:#E6EFEB;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:20px 32px;box-shadow:0 18px 50px rgba(0,0,0,.35);display:none;font-size:15px;line-height:1.5;text-align:center}
 #ck.open{display:block}
