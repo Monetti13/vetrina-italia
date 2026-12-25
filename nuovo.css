@@ -142,10 +142,11 @@ body.con-cassa .modal{padding-bottom:132px}   /* la scheda del sito lascia posto
 .og-foto img{width:100%;height:100%;object-fit:cover}
 .ritaglio .og-foto button{background:#fff;border:1px solid var(--line)}
 .ritaglio .og-foto img{object-fit:contain;padding:6px}
-.og-testo{grid-area:testo;min-width:0}
-.og-testo{position:relative}
+.og-testo{grid-area:testo;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+.og-testo>*{flex:0 0 100%;min-width:0}
 .oggi h2{font:700 14.500px/1.5 var(--body);letter-spacing:0;color:var(--bottle)}
-.og-su{position:absolute;right:0;top:0;font-size:14.500px;color:var(--ink-2)}
+.og-testo>h2{flex:1 1 auto}
+.og-testo>.og-su{flex:0 0 auto;font-size:14.500px;line-height:1.5;color:var(--ink-2)}   /* la data sta a destra del titolo; se non c'entra va a capo sotto, mai sopra il titolo */
 #oggi-nome{margin-top:3px;font:800 21px/1.08 var(--display);letter-spacing:-.02em}
 @media(hover:hover){#oggi-nome button:hover{text-decoration:underline;text-underline-offset:3px}}
 #oggi-testo{margin-top:5px;font-size:15.500px;line-height:1.35}

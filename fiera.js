@@ -28,7 +28,7 @@ var KEYS = Object.keys(CATS), N = KEYS.length;
 var corso = document.createElement("div");
 corso.className = "bancone";
 corso.innerHTML =
-  '<p class="bancone-invito"></p>'+
+  '<p class="bancone-invito" data-t="pad.invito"></p>'+
   '<div class="bancone-banco"><div class="tetto-tenda bancone-tenda" aria-hidden="true"></div><div class="bancone-casse" id="bancone-casse"></div></div>';
 var tetto = document.createElement("div");
 tetto.className = "tetto"; tetto.hidden = true;
@@ -37,7 +37,7 @@ tetto.innerHTML =
   '<div class="tetto-sotto">'+
     '<button type="button" class="tetto-indietro"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span></button>'+
     '<div class="tetto-insegna" aria-live="polite"></div>'+
-    '<div class="tetto-giro"><button type="button" class="prev"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="next"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+
+    '<div class="tetto-giro"><button type="button" class="prev" data-ta="aria-label:pad.prec"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="next" data-ta="aria-label:pad.succ"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+
   '</div>';
 pavs.parentNode.insertBefore(corso, pavs);
 pavs.parentNode.insertBefore(tetto, corso);
@@ -50,6 +50,8 @@ Object.keys(SCENE_H).forEach(function(k){ if(CATS[k]) SCENE[k] = "img/scena/"+k+
 var LIBERO = {it:"banco libero",en:"free stall"};
 var GIRO = {it:["Padiglione precedente","Padiglione successivo"],en:["Previous pavilion","Next pavilion"]};
 var INVITO = {it:"Scegli una cassetta per entrare.",en:"Pick a crate to step in."};
+/* questi quattro testi stanno con gli altri testi nuovi (testi.js, 24 lingue); gli elementi hanno data-t o data-ta, così cambiano lingua insieme al resto */
+function testoN(k,riserva){ var v = typeof window.tr==="function" ? window.tr(k) : k; return v!==k ? v : (riserva[lang] || riserva.en); }
 
 function exOf(k){ return EX.filter(function(e){ return inCat(e,k); }); }
 function bancoHTML(k,i){
@@ -60,7 +62,7 @@ function bancoHTML(k,i){
     : icon(k,54);
   return '<button type="button" class="cs" data-k="'+k+'" style="--c:'+CATS[k].c+'"'+(regs.length?' title="'+esc(t("pav.regs")+" "+regs.join(", "))+'"':"")+'>'+
     '<span class="cs-cassa" aria-hidden="true">'+foto+'</span>'+
-    '<span class="cs-targa"><b>'+esc(catName(k))+'</b><small>'+(ex.length ? t("pav.n",ex.length) : (LIBERO[lang] || LIBERO.en))+'</small></span>'+
+    '<span class="cs-targa"><b>'+esc(catName(k))+'</b>'+(ex.length ? '<small>'+t("pav.n",ex.length) : '<small data-t="pad.libero">'+esc(testoN("pad.libero",LIBERO)))+'</small></span>'+
   '</button>';
 }
 function monta(){
@@ -72,11 +74,11 @@ function monta(){
       if(ev.key==="ArrowRight" || ev.key==="ArrowLeft"){ ev.preventDefault(); banchi[clamp(i+(ev.key==="ArrowRight"?1:-1),0,N-1)].focus(); }
     });
   });
-  $(".bancone-invito",corso).textContent = INVITO[lang] || INVITO.en;
+  $(".bancone-invito",corso).textContent = testoN("pad.invito",INVITO);
   $(".tetto-indietro span",tetto).textContent = t("pav.title");
   $(".tetto-indietro",tetto).setAttribute("aria-label",t("pav.title"));
-  $(".tetto-giro .prev",tetto).setAttribute("aria-label",(GIRO[lang] || GIRO.en)[0]);
-  $(".tetto-giro .next",tetto).setAttribute("aria-label",(GIRO[lang] || GIRO.en)[1]);
+  $(".tetto-giro .prev",tetto).setAttribute("aria-label",testoN("pad.prec",{it:GIRO.it[0],en:GIRO.en[0]}));
+  $(".tetto-giro .next",tetto).setAttribute("aria-label",testoN("pad.succ",{it:GIRO.it[1],en:GIRO.en[1]}));
   if(state.cat) insegnaTetto(state.cat,false);
 }
 function vai(){}

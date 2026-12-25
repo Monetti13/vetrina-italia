@@ -58,19 +58,11 @@ adesso(); setInterval(adesso, 15000);
 const chiaveP = i => 'prod-' + C.S[C.P[i].s].i + '-' + (i - primo[C.P[i].s]);
 const quadro = (k, extra = '', stile = '') => IM(k) ? `<span class="ft${extra}"${stile}><img src="${IM(k)}" alt="" loading="lazy" decoding="async"></span>` : `<span class="ft ft-no${extra}"></span>`;
 const fotoDi = i => IM(chiaveP(i)) ? quadro(chiaveP(i)) : logo(C.S[C.P[i].s]);
+/* le foto stanno sui siti dei produttori: se una non arriva resta il riquadro vuoto di sempre, non l'icona rotta */
+document.addEventListener('error', e => { const i = e.target, q = i && i.tagName === 'IMG' ? i.parentElement : null; if (q && q.classList.contains('ft')) { q.classList.add('ft-no'); i.remove(); } }, true);
 const logo = s => quadro('logo-' + s.i, ' lg', s.b ? ` style="background:${h(s.b)}"` : '');
-/* i formati sono scritti in italiano dai produttori: nelle altre lingue li traduce il sito, come fa già nelle schede */
-const MESI_EN = { gennaio: 'January', febbraio: 'February', marzo: 'March', aprile: 'April', maggio: 'May', giugno: 'June', luglio: 'July', agosto: 'August', settembre: 'September', ottobre: 'October', novembre: 'November', dicembre: 'December' };
-const PIU_EN = { bottiglietta: 'small bottle', bottiglie: 'bottles', bottiglia: 'bottle', lattina: 'can', latta: 'tin', vaso: 'jar', busta: 'bag', bustine: 'sachets', bustina: 'sachet', sacchetto: 'bag', sacco: 'sack', flacone: 'bottle',
-  confezioni: 'packs', confezione: 'pack', cartoni: 'cases', cartone: 'case', pezzo: 'piece', trancio: 'piece', porzioni: 'portions', porzione: 'portion', sfuse: 'loose', sfuso: 'loose', litro: 'litre', scatola: 'box', cassetta: 'crate', miste: 'mixed', raccolta: 'harvest', annata: 'vintage' };
-const RE_PIU_EN = new RegExp('(^|[^a-zà-ù])(' + Object.keys(PIU_EN).concat(Object.keys(MESI_EN)).join('|') + ')(?![a-zà-ù])', 'gi');
-const inLingua = f => {
-  try {
-    let t = typeof fmtP === 'function' ? fmtP(f) : f;
-    if (L() !== 'it' && L() !== 'de') t = t.replace(/\bal chilo\b/g, 'per kilo').replace(/\bprezzo riferito (?:alla|allo|al|ai|alle|a)\b/g, 'price for').replace(/\bin legno\b/g, 'wooden').replace(RE_PIU_EN, (m, p, w) => p + (PIU_EN[w.toLowerCase()] || MESI_EN[w.toLowerCase()] || w));
-    return t;
-  } catch (e) { return f; }
-};
+/* i formati sono scritti in italiano dai produttori: nelle altre lingue li traduce il sito (formatoIn, in ricerca.js), in tedesco o in inglese */
+const inLingua = f => { try { return formatoIn(f, L()); } catch (e) { return f; } };
 const primiFormati = f => { const p = f ? f.split(' · ') : []; return !f ? tr('fmt.chiedere') : p.length > 2 ? tr('fmt.altri', inLingua(p[0]), p.length - 1) : inLingua(f); };
 const formato = f => f.length > 64 ? primiFormati(f) : inLingua(f);
 const pulsante = (i, classe = 'camp') => { const d = cassa.includes(i); return `<button type="button" class="${classe}" data-p="${i}" aria-pressed="${d}">${tr(d ? 'camp.dentro' : 'camp.chiedi')}</button>`; };

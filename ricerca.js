@@ -208,4 +208,60 @@ function creaCatalogo(EX, W, oggi, IMG) {
   const og = (oggi || []).map(o => { const m = String(o.f).match(/^(V-\d+)-(\d+)$/), si = m ? S.findIndex(s => s.i === m[1]) : -1; if (si < 0) return null; const pi = P.findIndex(p => p.s === si) + +m[2]; return P[pi] && P[pi].s === si ? Object.assign({}, o, { p: pi }) : null; }).filter(Boolean);
   return { S, P, cat, oggi: og };
 }
-if (typeof module !== 'undefined') { module.exports = creaRicerca; module.exports.creaCatalogo = creaCatalogo; }
+/* I formati li scrivono i produttori in italiano ("vasetto da 212 g", "sfuse al kg"): qui diventano inglesi o tedeschi.
+   Regole a parole intere, in ordine: prima le frasi, poi "da" davanti a un numero, poi i nomi. Una parola che non conosce resta com'è. */
+const FMT_NOMI = {   /* italiano: [inglese, tedesco] */
+  vasetto: ['jar', 'Glas'], vasetti: ['jars', 'Gläser'], vaso: ['jar', 'Glas'], vasi: ['jars', 'Gläser'], barattolo: ['jar', 'Glas'], barattoli: ['jars', 'Gläser'],
+  bottiglia: ['bottle', 'Flasche'], bottiglie: ['bottles', 'Flaschen'], bottiglietta: ['small bottle', 'Fläschchen'], bottigliette: ['small bottles', 'Fläschchen'], flacone: ['bottle', 'Flasche'], flaconi: ['bottles', 'Flaschen'],
+  latta: ['tin', 'Kanister'], lattina: ['can', 'Dose'], lattine: ['cans', 'Dosen'], busta: ['bag', 'Beutel'], buste: ['bags', 'Beutel'], bustina: ['sachet', 'Sachet'], bustine: ['sachets', 'Sachets'],
+  sacchetto: ['bag', 'Beutel'], sacchetti: ['bags', 'Beutel'], sacco: ['sack', 'Sack'], sacchi: ['sacks', 'Säcke'],
+  confezione: ['pack', 'Packung'], confezioni: ['packs', 'Packungen'], cartone: ['case', 'Karton'], cartoni: ['cases', 'Kartons'], scatola: ['box', 'Schachtel'], scatole: ['boxes', 'Schachteln'],
+  cassetta: ['crate', 'Kiste'], cassette: ['crates', 'Kisten'], cofanetto: ['gift box', 'Geschenkbox'], box: ['box', 'Box'],
+  pezzo: ['piece', 'Stück'], pezzi: ['pieces', 'Stück'], trancio: ['piece', 'Stück'], tranci: ['pieces', 'Stück'], porzione: ['portion', 'Portion'], porzioni: ['portions', 'Portionen'],
+  forma: ['wheel', 'Laib'], forme: ['wheels', 'Laibe'], spicchio: ['wedge', 'Stück'], vassoio: ['tray', 'Tablett'], vassoi: ['trays', 'Tabletts'], fiasco: ['fiasco', 'Fiasco'], magnum: ['magnum', 'Magnum'],
+  tubo: ['tube', 'Tube'], saponetta: ['soap bar', 'Seifenstück'], mazzetto: ['bunch', 'Bund'], tronchetto: ['log', 'Stange'], espositore: ['display box', 'Display'], dispenser: ['dispenser', 'Dispenser'],
+  squeezer: ['squeeze bottle', 'Squeezeflasche'], dosatore: ['dispenser', 'Dosierer'], scaldanduja: ['’nduja warmer', '’Nduja-Wärmer'],
+  referenze: ['products', 'Produkte'], formaggi: ['cheeses', 'Käse'], olio: ['oil', 'Öl'], legumi: ['pulses', 'Hülsenfrüchte'], pasta: ['pasta', 'Pasta'],
+  raccolta: ['harvest', 'Ernte'], annata: ['vintage', 'Jahrgang'], prezzo: ['price', 'Preis'], litri: ['litres', 'Liter'], litro: ['litre', 'Liter'], circa: ['approx.', 'ca.'],
+  gennaio: ['January', 'Januar'], febbraio: ['February', 'Februar'], marzo: ['March', 'März'], aprile: ['April', 'April'], maggio: ['May', 'Mai'], giugno: ['June', 'Juni'], luglio: ['July', 'Juli'],
+  agosto: ['August', 'August'], settembre: ['September', 'September'], ottobre: ['October', 'Oktober'], novembre: ['November', 'November'], dicembre: ['December', 'Dezember']
+};
+const FMT_RE_NOMI = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + Object.keys(FMT_NOMI).join('|') + ')(?![A-Za-zÀ-ÿ])', 'gi');
+const FMT_QUANDO = { en: ['from ', ' to ', 'mid-', 'late ', 'early '], de: ['von ', ' bis ', 'Mitte ', 'Ende ', 'Anfang '] };
+const FMT_FRASI = {
+  en: [
+    [/bag in box/g, 'bag-in-box'], [/formato su richiesta/g, 'size on request'], [/\bformato da(?= \d)/g, 'size:'],
+    [/prezzo riferito (?:alla|allo|alle|agli|ai|al|a)(?= )/g, 'price for'], [/prezzo al litro/g, 'price per litre'], [/\bal chilo\b/g, 'per kilo'], [/\bsfus[aeio] al kg\b/g, 'loose, per kg'],
+    [/\bin box da(?= \d)/g, 'in boxes of'], [/venduto a peso/g, 'sold by weight'], [/\banche in\b/g, 'also in'],
+    [/\bda (\d[\d.,-]*(?: [A-Za-z]+)?) fino a(?= )/g, 'from $1 up to'], [/\bfino a(?= )/g, 'up to'],
+    [/cassa legno da/g, 'wooden case of'], [/([a-zà-ù]+) (?:in|di) legno\b/g, 'wooden $1'], [/([a-zà-ù]+) in vetro\b/g, 'glass $1'], [/([a-zà-ù]+) in ceramica\b/g, 'ceramic $1'],
+    [/bottiglia termica/g, 'insulated bottle'], [/flacone airless/g, 'airless bottle'], [/confezione singola/g, 'single pack'], [/etichetta personalizzata/g, 'custom label'], [/sac à poche/g, 'piping bag'],
+    [/busta di sbriciolato da (\d[\d.,]* ?[A-Za-z]+)/g, 'bag of $1, crumbled'], [/intero con osso/g, 'whole, bone-in'], [/forma intera/gi, 'whole wheel'], [/per ristorazione/g, 'for food service'],
+    [/([a-zà-ù]+) sottovuoto\b/g, 'vacuum-packed $1'], [/\bsottovuoto\b/g, 'vacuum-packed'], [/([a-zà-ù]+) mist[aeio]\b/g, 'mixed $1'],
+    [/(\d[\d.,-]* ?(?:kg|g|ml|cl|l|L|litri|litro)) circa\b/g, 'approx. $1'], [/\bda(?= (?:approx\. )?\d)/g, 'of'],
+    [/ o (?=\S)/g, ' or '], [/ e (?=\S)/g, ' and '], [/ con (?=\S)/g, ' with '], [/(\d),(\d)/g, '$1.$2']
+  ],
+  de: [
+    [/bag in box/g, 'Bag-in-Box'], [/\blatta da (\d+(?:,\d+)?) ?(ml|cl|L|l|litri|litro)(?![A-Za-zÀ-ÿ])/g, (m, n, u) => (parseFloat(n.replace(',', '.')) * (u === 'ml' ? .001 : u === 'cl' ? .01 : 1) < 1 ? 'Dose' : 'Kanister') + ' à ' + n + ' ' + u], [/formato su richiesta/g, 'Größe auf Anfrage'], [/\bformato da(?= \d)/g, 'Größe:'],
+    [/prezzo riferito (?:alla|allo|alle|agli|ai|al|a)(?= )/g, 'Preis für'], [/prezzo al litro/g, 'Preis pro Liter'], [/\bal chilo\b/g, 'pro Kilo'], [/\bsfus[aeio] al kg\b/g, 'lose, pro kg'],
+    [/\bin box da(?= \d)/g, 'in Boxen à'], [/venduto a peso/g, 'Verkauf nach Gewicht'], [/\banche in\b/g, 'auch in'],
+    [/\bda (\d[\d.,-]*(?: [A-Za-z]+)?) fino a(?= )/g, 'von $1 bis'], [/\bfino a(?= )/g, 'bis'],
+    [/cassa legno da/g, 'Holzkiste à'], [/\bin cassetta di legno\b/g, 'in Holzkiste'], [/([a-zà-ù]+) (?:in|di) legno\b/g, '$1 aus Holz'],
+    [/vasetto in vetro\b/g, 'Glas'], [/([a-zà-ù]+) in vetro\b/g, '$1 aus Glas'], [/([a-zà-ù]+) in ceramica\b/g, '$1 aus Keramik'],
+    [/bottiglia termica/g, 'Thermoflasche'], [/flacone airless/g, 'Airless-Flasche'], [/confezione singola/g, 'Einzelpackung'], [/etichetta personalizzata/g, 'individuelles Etikett'], [/sac à poche/g, 'Spritzbeutel'],
+    [/busta di sbriciolato da (\d[\d.,]* ?[A-Za-z]+)/g, 'Beutel à $1, gerebelt'], [/intero con osso/g, 'ganz, mit Knochen'], [/forma intera/gi, 'ganzer Laib'], [/per ristorazione/g, 'für die Gastronomie'],
+    [/bottiglie miste/g, 'gemischte Flaschen'], [/([a-zà-ù]+) sottovuoto\b/g, '$1, vakuumverpackt'], [/\bsottovuoto\b/g, 'vakuumverpackt'], [/([a-zà-ù]+) mist[aeio]\b/g, '$1, gemischt'],
+    [/(\d[\d.,-]* ?(?:kg|g|ml|cl|l|L|litri|litro)) circa\b/g, 'ca. $1'], [/\bda(?= (?:ca\. )?\d)/g, 'à'],
+    [/ o (?=\S)/g, ' oder '], [/ e (?=\S)/g, ' und '], [/ con (?=\S)/g, ' mit ']
+  ]
+};
+function formatoIn(f, lingua) {
+  if (!f || lingua === 'it') return f;
+  const l = lingua === 'de' ? 'de' : 'en', n = l === 'de' ? 1 : 0, q = FMT_QUANDO[l];
+  /* la raccolta: "da metà dicembre a metà aprile" */
+  let t = String(f).replace(/raccolta ([^·,]+)/g, (m, d) => 'raccolta ' + d.replace(/\bda /g, q[0]).replace(/ ad? /g, q[1]).replace(/metà /g, q[2]).replace(/\bfine /g, q[3]).replace(/\binizio /g, q[4]));
+  for (const [r, v] of FMT_FRASI[l]) t = t.replace(r, v);
+  return t.replace(FMT_RE_NOMI, (m, prima, w) => prima + FMT_NOMI[w.toLowerCase()][n]);
+}
+if (typeof window !== 'undefined') window.MERCATALE_FMT = formatoIn;
+if (typeof module !== 'undefined') { module.exports = creaRicerca; module.exports.creaCatalogo = creaCatalogo; module.exports.formatoIn = formatoIn; }
