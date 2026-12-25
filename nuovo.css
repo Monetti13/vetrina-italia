@@ -350,3 +350,8 @@ body.con-cassa #avviso{bottom:146px}
 .piede .tr-auto{margin-top:6px;color:#9FB3AC}
 /* il nome della regione sulla mappa, quando non si vede, non resta raggiungibile da tastiera e schermo parlante */
 .m3-nome.via{visibility:hidden;transition:opacity .35s,translate .5s var(--ease),visibility 0s .35s}
+/* in cima, con le lingue dalle parole lunghe: il pulsante si stringe (due righe, carattere più piccolo) ma logo e menu restano sempre nello schermo */
+.cima .marchio,.cima .menu{flex:none}
+.apri-stand{min-width:0;flex:0 1 auto;justify-content:center;text-align:center;line-height:1.1}
+@media(max-width:480px){.apri-stand{white-space:normal;max-width:calc(100vw - 232px);font-size:clamp(12.5px,3.7vw,15.5px);overflow-wrap:anywhere}}
+@media(max-width:384px){.apri-stand{max-width:calc(100vw - 196px)}}
