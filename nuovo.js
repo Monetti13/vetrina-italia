@@ -226,6 +226,8 @@ function valido(f) {
   });
   if (primoErr) primoErr.focus(); return !primoErr;
 }
+/* lo stesso controllo, senza scrivere avvisi: serve per le domande che in quel momento non si vedono */
+const completo = f => $$('[required]', f).every(c => { const v = c.type === 'checkbox' ? c.checked : c.type === 'radio' ? $$(`[name="${c.name}"]`, f).some(x => x.checked) : c.value.trim(); return !!v && (c.type !== 'email' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.value.trim())); });
 document.addEventListener('input', e => { if (e.target.getAttribute && e.target.getAttribute('aria-invalid') === 'true') { e.target.removeAttribute('aria-invalid'); const x = $('#' + (e.target.dataset.err || e.target.id + '-e')); if (x) x.hidden = true; } });
 const val = id => $(id).value.trim();
 const paese = id => { const o = $(id).selectedOptions[0]; return o ? (o.dataset.it || o.textContent) : ''; };   /* al team il Paese arriva in italiano */
@@ -275,6 +277,8 @@ $('#ric-indietro').addEventListener('click', () => mostraPasso(passo - 1));
 $('#f-ric').addEventListener('submit', async e => {
   e.preventDefault(); if (!valido(passi[passo])) return;
   if (passo < passi.length - 1) return mostraPasso(passo + 1);
+  const manca = passi.findIndex(p => !completo(p));   /* prima di mandare si ricontrollano tutte le domande: se una è rimasta vuota si torna lì */
+  if (manca > -1) { mostraPasso(manca, false); valido(passi[manca]); return; }
   const tipo = $('#f-ric [name=w-tipo]:checked'), f = e.target;
   const dati = { cosa: val('#w-cosa'), quanto: val('#w-quanto'), tipo: tipo ? tipo.value : '', paese: paese('#w-paese'), citta: val('#w-citta'), quando: val('#w-quando'), email: val('#w-mail'), pubblica: $('#w-si').checked };
   const righe = [['Formato e quantità', dati.quanto], ['Tipo di attività', dati.tipo], ['Consegna', dati.citta + ', ' + dati.paese], ['Entro quando', dati.quando || 'non indicato'], ['Email', dati.email], ['Sul sito', dati.pubblica ? 'sì, senza nome né contatti' : 'no, solo al team di Mercatale']];
@@ -283,7 +287,8 @@ $('#f-ric').addEventListener('submit', async e => {
   f.hidden = true; mostraFatto($('#ric-fatto'), esito === 'ok' ? grazie('fatto.ric', dati.email) : foglio('Cerco: ' + dati.cosa, righe));
   if (esito === 'ok') { conta('richiesta_inviata'); f.reset(); }
 });
-$$('#f-ric [name=w-tipo]').forEach(r => r.addEventListener('change', () => { if (passi[passo].contains(r)) setTimeout(() => mostraPasso(passo + 1), 180); }));
+/* la scelta fa andare avanti da sola, ma solo se si è ancora su quella domanda: chi nel frattempo ha toccato "Avanti" o "Indietro" non salta la domanda dopo */
+$$('#f-ric [name=w-tipo]').forEach(r => r.addEventListener('change', () => { const qui = passo; if (passi[qui].contains(r)) setTimeout(() => { if (passo === qui && !$('#f-ric').hidden) mostraPasso(qui + 1); }, 180); }));
 
 /* ---------- chi produce: il nome in luce ---------- */
 const insegna = window.LUCI ? LUCI.Insegna($('#insegna')) : null;
