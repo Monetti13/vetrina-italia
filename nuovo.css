@@ -389,3 +389,109 @@ html.ck-alta #ck{top:calc(var(--cima) + 1px);bottom:auto;padding-bottom:10px;bor
 /* nel pannello delle preferenze i due bottoni hanno lo stesso peso */
 #ckp .ck-save,#ckp .ck-yes{background:#fff;color:#17302E;border-color:#17302E}
 @media(hover:hover){#ckp .ck-save:hover,#ckp .ck-yes:hover{background:#17302E;color:#fff}}
+
+/* ================= 27 dicembre 2026: correzioni dall'analisi del sito (usabilità, accessibilità, velocità) ================= */
+/* caratteri: stanno in file a parte e non fermano più la pagina; finché arrivano, quelli di riserva hanno le stesse misure e il testo non salta */
+:root{--display:"Bricolage Grotesque","Bricolage riserva",system-ui,sans-serif;--body:"MNum","Atkinson Hyperlegible","Atkinson riserva",system-ui,sans-serif}
+
+/* "Vai al contenuto": compare al primo Tab */
+.salta{position:fixed;left:10px;top:-90px;z-index:7000;padding:12px 18px;border-radius:12px;background:var(--ink);color:#fff;font:700 16px/1.2 var(--body);text-decoration:none}
+.salta:focus{top:10px;outline:3px solid var(--menta);outline-offset:2px}
+main:focus{outline:0}
+
+/* le luci si possono fermare: il pulsante sta nell'angolo buio dell'ingresso, fuori dall'arco */
+.luci-pausa{position:absolute;right:8px;top:8px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:rgba(246,243,230,.8);background:rgba(6,19,15,.38)}
+@media(hover:hover){.luci-pausa:hover{color:#fff;background:rgba(6,19,15,.62)}}
+.luci-pausa .p-vai,.luci-pausa[aria-pressed=true] .p-ferma{display:none}
+.luci-pausa[aria-pressed=true] .p-vai{display:block}
+html.luci-ferme .adesso i,html.luci-ferme .m-photo img,html.luci-ferme .gal-swipe:after{animation:none}
+
+/* ricerca: il nome del prodotto e quello del produttore sono bersagli alti almeno 24 px (WCAG 2.5.8) */
+.riga-p :is(h3,h4) button{min-height:24px;padding-block:2px}
+.riga-p .ch .lk{display:inline-block;min-height:24px}
+
+/* prezzi: l'etichetta dice che prezzo è; quello per professionisti lo dà il produttore */
+.pr i{font-style:normal;font-weight:400;color:var(--ink-2)}
+.pr-nota{margin:-4px 0 12px;font-size:14.5px;line-height:1.35;color:var(--ink-2)}
+.factsheet+.pr-nota{margin:10px 2px 0}
+.primo-c{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:var(--ink-2)}
+
+/* lo stand: "Richiedi un campione" su ogni prodotto */
+.prods li.pl{display:flex;flex-direction:column}
+.prods li.pl .prod-btn{flex:1 1 auto;height:auto}
+.camp.mini{align-self:stretch;justify-content:center;min-height:44px;margin:0 10px 10px;padding:4px 10px;font-size:14.5px;line-height:1.15;text-align:center}
+/* lo stand sui telefoni: chiedere resta sempre in vista, in una barra in fondo alla scheda; la cassetta ci sta dentro */
+.modal{overflow:clip}
+.m-barra{display:none}
+@media(max-width:860px){
+  #modal .m-actions{display:none}
+  .m-barra{position:sticky;bottom:0;z-index:4;display:flex;align-items:stretch;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -14px 24px -20px rgba(23,48,46,.55)}
+  .m-barra .forte,.m-barra .camp{flex:1 1 0;min-width:0;min-height:50px;margin:0;padding:4px 10px;justify-content:center;text-align:center;font-size:15.5px;line-height:1.15;overflow-wrap:anywhere}
+  .m-barra .camp[aria-pressed=true]::before{margin-right:8px}
+  .m-cassa{flex:none;display:flex;align-items:center;gap:6px;min-height:50px;padding:0 13px;border-radius:12px;background:#E1BD86;color:#2A1C0B;font-size:17px;font-weight:800}
+  html.stand-su .cassa{display:none}
+  body.con-cassa .modal{padding-bottom:0}
+  html.ck-aperta .m-barra{bottom:var(--ck-alto,0px)}
+}
+@media(max-width:359px){.m-barra{gap:6px;padding-inline:10px}.m-barra .forte,.m-barra .camp{padding-inline:6px;font-size:14px}.m-cassa{padding:0 9px}}
+/* sul computer la colonna con i dati e il pulsante segue chi scorre i prodotti */
+@media(min-width:861px){#modal .m-body>div:nth-child(2){position:sticky;top:18px;align-self:start}}
+
+/* la cassetta sui telefoni: una riga più bassa (prima 128 px) */
+@media(max-width:759.98px){
+  body.con-cassa{padding-bottom:98px}
+  .cassa-dentro{height:24px;padding-inline:18px}
+  .cassa-dentro .ft{width:40px}
+  .cassa-legno{min-height:68px;padding:20px 18px 5px;gap:10px}
+  .cassa p{font-size:15px;line-height:1.2}
+  .cassa b{font-size:16.5px}
+  .cassa-legno button{min-height:44px;padding:0 14px}
+  body.con-cassa #avviso{bottom:108px}
+  html.ck-aperta body.con-cassa #avviso{bottom:calc(var(--ck-alto,0px) + 108px)}
+}
+
+/* il modulo unico: mandare resta sempre in vista; chi chiede informazioni vede a chi le chiede */
+.invio{position:sticky;bottom:-30px;z-index:2;margin:6px -20px 0;padding:10px 20px max(12px,env(safe-area-inset-bottom,0px));background:var(--paper)}   /* -30px: il margine interno in fondo alla finestra */
+.invio::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(rgba(243,245,241,0),var(--paper));pointer-events:none}
+.invio .forte{width:100%}
+.invio+.piccolo{margin-top:2px}
+@media(min-width:760px){.invio{bottom:-34px;margin-inline:-34px;padding-inline:34px}}
+.cassa-su{display:flex;align-items:center;gap:14px;padding:14px 0 4px;border-top:1px solid var(--line)}
+.cassa-su .ft{width:64px}
+.cassa-su small{display:block;color:var(--ink-2)}
+.cassa-su span{display:block;font-weight:700}
+.scelte-n{margin:-8px 0 12px}
+
+/* dopo l'invio: il riepilogo da tenere */
+.riep{margin:16px 0 18px;padding:14px 18px 6px;border:1px solid var(--line);border-radius:16px;background:#fff;overflow-wrap:anywhere}
+.riep-su{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.riep h4{margin:0;font:700 14.5px/1.5 var(--body);letter-spacing:0;color:var(--bottle)}
+.riep .lk{min-height:32px;font-size:15px;white-space:nowrap}
+.riep-q b{display:block;font:800 19px/1.2 var(--display);letter-spacing:-.015em}
+.riep-q small{color:var(--ink-2)}
+.riep dl{margin-top:10px}
+.riep dl div{padding:8px 0;border-top:1px solid var(--line)}
+.riep dt{font-size:14px;line-height:1.35;color:var(--ink-2)}
+
+/* la mappa: che cosa si fa, finché non si è scelta una regione; quello che non si vede non resta raggiungibile da tastiera e lettori di schermo */
+.mappa-istr{display:none}
+.m3-on .mappa-istr{display:block;position:absolute;left:16px;top:16px;z-index:2;margin:0;padding:8px 14px;border-radius:999px;background:rgba(10,29,26,.72);color:#E6EFEB;font:700 14.5px/1.2 var(--body);pointer-events:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.m3-bolla.via{visibility:hidden;transition:opacity .3s,scale .45s var(--spring),visibility 0s .3s}
+.m3-spillo.via{visibility:hidden;transition:opacity .25s,scale .55s var(--spring),visibility 0s .25s}
+.m3-pop.via{visibility:hidden;transition:opacity .2s,scale .4s var(--spring),visibility 0s .2s}
+
+/* le recensioni: quante, con che voto, di quando */
+.voci .voci-dati{margin:-20px 0 28px;font-size:16px;color:var(--ink-2)}
+.voce-chi time{display:block;font-size:14.5px}
+
+/* la barra dei cookie cambia posto senza spostare la pagina: resta agganciata in fondo e sale con una traslazione */
+@supports(height:100dvh){
+  html.ck-alta #ck{top:auto;bottom:0;transform:translateY(calc(-100dvh + 100% + var(--cima) + 1px))}
+  @media(min-width:760px){html.ck-alta #ck{top:auto;bottom:12px;transform:translateY(calc(-100dvh + 100% + 12px + var(--cima) + 14px))}}
+}
+
+/* chi produce: se l'ultimo tipo di prodotto resta da solo sulla sua riga, sta al centro */
+.tipi button:last-child:nth-child(3n+1){grid-column:2}
+
+/* solo nell'anteprima */
+.piede .ante-nota{margin:0 0 16px;padding:8px 14px;border-radius:10px;background:#FFE9A8;color:#3A2A00;font-weight:700}

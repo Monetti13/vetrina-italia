@@ -90,6 +90,18 @@ function creaRicerca(C, W) {
     return b;
   }
 
+  /* le parole del dizionario (categorie, prodotti tipici, regioni, in tutte le lingue): servono a finire una parola scritta a metà */
+  const DIZ = [...new Set([...Object.keys(W.W), ...Object.keys(W.C), ...Object.keys(W.R)])].sort();
+  function completa(w) {
+    let i = 0, j = DIZ.length, scelta = null, firma = null;
+    while (i < j) { const m = (i + j) >> 1; DIZ[m] < w ? i = m + 1 : j = m; }
+    for (; i < DIZ.length && DIZ[i].startsWith(w); i++) {
+      const k = DIZ[i], f = (W.R[k] || '') + '|' + (W.W[k] ? W.W[k].join() : '') + '|' + (W.C[k] || '');
+      if (firma === null) { firma = f; scelta = k; } else if (f !== firma) return null; else if (k.length < scelta.length) scelta = k;   /* se le parole possibili vogliono dire cose diverse non si sceglie */
+    }
+    return scelta;
+  }
+
   const NOME_CAT = {}; C.cat.forEach(c => NOME_CAT[c.k] = c.n.toLowerCase());
   const NOME_CON = { rosso: 'rosso', bianco: 'bianco', spumante: 'spumante', pomodoro: 'pomodoro', sugo: 'sugo', marmellata: 'marmellata', biscotti: 'biscotti', cioccolato: 'cioccolato', farina: 'farina', riso: 'riso', granoduro: 'grano duro', prosciutto: 'prosciutto', salame: 'salame', capsule: 'capsule', grappa: 'grappa', amaro: 'amaro' };
 
@@ -104,10 +116,9 @@ function creaRicerca(C, W) {
       return ' ';
     });
     const T = senza.split(/[^a-z0-9]+/).filter(Boolean);
-    const finita = !scrive || /\s$/.test(testo) || !/[a-z0-9]$/.test(senza);
+    const finita = !scrive || /\s$/.test(testo) || !/[a-z0-9]$/.test(senza.slice(0, -1));   /* 'senza' finisce sempre con lo spazio aggiunto in 'base': si guarda la lettera prima */
     const dopoLattiero = { latte: 1 };
-    T.forEach((w, i) => {
-      const ultima = i === T.length - 1 && !finita;
+    const parola = (w, ultima) => {
       if (/^\d+$/.test(w)) return;
       const rec = Object.keys(RECIPIENTI).find(k => RECIPIENTI[k].has(w));
       if (rec && !dopoLattiero[w]) return agg('rec', rec, NOMI_REC[rec]);
@@ -122,17 +133,20 @@ function creaRicerca(C, W) {
       if (W.X[w]) return agg('cat', W.X[w], NOME_CAT[W.X[w]]);
       if (VUOTE.has(w) || (w.length < 3 && !ultima) || PAESI.has(w) || w.length < 2) return;
       let p = trova(w, ultima);
+      if (!p.size && ultima && w.length > 2) { const c = completa(w); if (c) return parola(c, false); }   /* una parola a metà che il catalogo non ha ma il dizionario sì: "limoncel" vale "limoncello" */
       if (!p.size && !ultima) { const c = correggi(w); if (c) { p = trova(c, false); corretto = [w, c]; w = c; } }
+      if (!p.size && !ultima && w.length > 3) { const c = completa(w); if (c && c !== w) return parola(c, false); }   /* lo stesso con Invio: chi ha visto i risultati di "limoncel" non deve trovarsi "non c'è" */
       if (!p.size && ultima && w.length > 5) { const c = correggi(w); if (c) { p = trova(c, false); corretto = [w, c]; w = c; } }
       else if (p.size && p.size < 6 && !ultima && w.length > 6) {      /* una lettera in meno: "bergamoto" */
         const c = correggi(w), q = c && distanza(w, c, 1) === 1 ? trova(c, false) : null;
         if (q && q.size > p.size * 2) { q.forEach((n, i) => { if ((p.get(i) || 0) < n) p.set(i, n); }); w = c; }
       }
-      if (p.size) V.push({ tipo: 'txt', v: [w], nome: [w], punti: p });
+      if (p.size) V.push({ tipo: 'txt', v: [w], nome: ultima ? [] : [w], punti: p });   /* di una parola a metà non si dice "ho capito" */
       else if (con) agg('con', con, NOME_CON[con] || w), ignote.push(w);
       else if (cat) agg('cat', cat[0], NOME_CAT[cat[0]]), ignote.push(w);
       else if (!ultima || w.length > 3) ignote.push(w);
-    });
+    };
+    T.forEach((w, i) => parola(w, i === T.length - 1 && !finita));
 
     const sinonimi = {};
     V.filter(v => v.tipo === 'con').forEach(v => { sinonimi[v.v[0]] = new Set((W.K[v.v[0]] || [v.v[0]]).map(radice)); });
@@ -255,8 +269,18 @@ const FMT_FRASI = {
     [/ o (?=\S)/g, ' oder '], [/ e (?=\S)/g, ' und '], [/ con (?=\S)/g, ' mit ']
   ]
 };
+/* i formati li scrivono i produttori, ognuno a modo suo (5 litri, 5 l, 5L, 750ml, 2 x 5 L): a schermo le unità prendono una forma sola */
+function formatoUguale(f) {
+  return String(f)
+    .replace(/(\d)\s?(?:litri|litro|lt|l)(?![A-Za-zÀ-ÿ])/gi, '$1 L')
+    .replace(/(\d)\s?(kg|ml|cl|g)(?![A-Za-zÀ-ÿ])/gi, (m, n, u) => n + ' ' + u.toLowerCase())
+    .replace(/(\d)\s?gr\.?(?![A-Za-zÀ-ÿ])/gi, '$1 g')
+    .replace(/(\d)\s?[x×]\s?(?=\d)/g, '$1 × ');
+}
 function formatoIn(f, lingua) {
-  if (!f || lingua === 'it') return f;
+  if (!f) return f;
+  f = formatoUguale(f);
+  if (lingua === 'it') return f;
   const l = lingua === 'de' ? 'de' : 'en', n = l === 'de' ? 1 : 0, q = FMT_QUANDO[l];
   /* la raccolta: "da metà dicembre a metà aprile" */
   let t = String(f).replace(/raccolta ([^·,]+)/g, (m, d) => 'raccolta ' + d.replace(/\bda /g, q[0]).replace(/ ad? /g, q[1]).replace(/metà /g, q[2]).replace(/\bfine /g, q[3]).replace(/\binizio /g, q[4]));

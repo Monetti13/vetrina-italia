@@ -6,7 +6,7 @@
    Con "riduci movimento" attivo le luci sono accese e ferme. */
 (function(){
 "use strict";
-var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var RM0 = window.matchMedia("(prefers-reduced-motion: reduce)").matches, RM = RM0;   /* RM vale anche quando chi guarda ferma le luci con il suo pulsante */
 var PI = Math.PI, TAU = PI*2;
 var clamp = function(v,a,b){ return v<a?a:v>b?b:v; };
 var ease = function(t){ return t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2; };
@@ -209,6 +209,8 @@ function Portale(canvas){
     onda:function(x,y,g,v){ if(RM) return; onde.push({x:x==null?cen[0]:x,y:y==null?cen[1]:y,t:(performance.now()-t0)/1000,v:v||520,l:46,g:g||.6}); vai(); },
     festa:function(){ if(RM) return; var t = (performance.now()-t0)/1000; for(var i=0;i<4;i++) onde.push({x:W/2,y:H,t:t+i*.28,v:640,l:60,g:.8}); vai(); },
     fioco:function(v){ fioco = v; vai(); },
+    /* dopo ferma(): con le luci ferme tutto va subito al suo posto (acceso, senza onde, figura finita) */
+    ridisegna:function(){ if(RM){ if(raf){ cancelAnimationFrame(raf); raf = 0; } acceso = 2; if(!partito) partito = performance.now(); onde = []; if(morph){ rosa.forEach(function(b){ b.x = b.tx; b.y = b.ty; b.k = 1; }); morph = null; } fiocoA = fioco; disegna(performance.now()); } else vai(); },
     get misura(){ return misura; }
   };
 }
@@ -295,7 +297,7 @@ function Insegna(canvas){
   if("ResizeObserver" in window){ var lw = 0; new ResizeObserver(function(){ var w = Math.round(canvas.parentNode.getBoundingClientRect().width); if(w!==lw){ lw = w; rifai(); } }).observe(canvas.parentNode); }
   if("IntersectionObserver" in window) new IntersectionObserver(function(es){ inVista = es[0].isIntersecting; if(inVista) vai(); },{rootMargin:"60px"}).observe(canvas); else inVista = true;
   rifai();
-  return { scrivi:function(t,col,fig,vuoto){ var n = pulisciTesto(t), cambia = n!==testo || fig!==figura; if(vuoto && pulisciTesto(vuoto)!==segnaposto){ segnaposto = pulisciTesto(vuoto); cambia = true; } testo = n; if(col) colore = col; figura = fig||""; if(cambia) rifai(); else disegna(performance.now()); return testo; } };
+  return { ridisegna:function(){ if(RM){ if(raf){ cancelAnimationFrame(raf); raf = 0; } disegna(performance.now()); } else vai(); }, scrivi:function(t,col,fig,vuoto){ var n = pulisciTesto(t), cambia = n!==testo || fig!==figura; if(vuoto && pulisciTesto(vuoto)!==segnaposto){ segnaposto = pulisciTesto(vuoto); cambia = true; } testo = n; if(col) colore = col; figura = fig||""; if(cambia) rifai(); else disegna(performance.now()); return testo; } };
 }
 
 /* numeri e scritte a lampadine spente, in SVG: per la carta chiara */
@@ -304,5 +306,7 @@ function cifra(testo,passo,raggio){
   return '<svg viewBox="0 0 '+(r.w*p)+' '+(7*p)+'" width="'+(r.w*p)+'" height="'+(7*p)+'" aria-hidden="true">'+r.p.map(function(q){ return '<circle cx="'+(q[0]*p+p/2)+'" cy="'+(q[1]*p+p/2)+'" r="'+k+'"/>'; }).join("")+'</svg>';
 }
 
-window.LUCI = {Portale:Portale,Insegna:Insegna,cifra:cifra,TINTE:TINTE,FIGURE:FIGURE};
+window.LUCI = {Portale:Portale,Insegna:Insegna,cifra:cifra,TINTE:TINTE,FIGURE:FIGURE,
+  /* ferma(true): luci accese e immobili, come con "riduci movimento"; ferma(false): tornano a muoversi, se il dispositivo non chiede di ridurre il movimento */
+  ferma:function(v){ RM = !!v || RM0; return RM; }, get ferme(){ return RM; }, get sempreFerme(){ return RM0; }};
 })();

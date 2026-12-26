@@ -47,7 +47,11 @@ const ICONS = {
   caffe:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 3c-1 1.5 1 2 0 3.5M12.5 3c-1 1.5 1 2 0 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'
 };
 const IMG = (window.VETRINE && VETRINE.IMG) || {};
-const pic = (k,alt,fb) => IMG[k] ? `<img src="${IMG[k]}" alt="${esc(alt||"")}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : fb;
+const MINI = window.MINI || {};
+const mini = k => MINI[k] ? "img/m/"+k+".webp" : "";   /* le miniature stanno sul sito: uno stand nuovo che non le ha ancora usa le foto originali */
+const pic = (k,alt,fb) => IMG[k] ? `<img src="${mini(k)||IMG[k]}" alt="${esc(alt||"")}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">` : fb;
+/* la foto grande: si vede subito la miniatura, poi arriva l'originale dal sito del produttore; se non arriva resta la miniatura */
+const picG = (k,alt,fb) => !IMG[k] ? fb : !mini(k) ? pic(k,alt,fb) : `<img src="${mini(k)}" data-g="${esc(IMG[k])}" alt="${esc(alt||"")}" decoding="async" onload="if(this.dataset.g){var i=this,g=new Image();g.onload=function(){i.src=g.src};g.src=i.dataset.g;delete i.dataset.g}">`;
 const icon = (k,s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 
 const COUNTRIES = {
@@ -78,11 +82,12 @@ const lgX = x => { const o = LANGS[x] || {}; return o[lang] || o.en || x; };
 const SUBSEL = {};
 /* galleria foto e sezioni extra delle vetrine */
 const GAL_T = {"it": "Foto", "en": "Photos", "de": "Fotos", "fr": "Photos", "es": "Fotos", "pt": "Fotos", "nl": "Foto's", "pl": "Zdjęcia", "cs": "Fotografie", "sk": "Fotografie", "sl": "Fotografije", "hr": "Fotografije", "hu": "Fotók", "ro": "Fotografii", "bg": "Снимки", "el": "Φωτογραφίες", "da": "Billeder", "sv": "Bilder", "fi": "Kuvat", "et": "Fotod", "lv": "Foto", "lt": "Nuotraukos", "ga": "Grianghraif", "mt": "Ritratti"}, CLOSE_T = {"it": "Chiudi", "en": "Close", "de": "Schließen", "fr": "Fermer", "es": "Cerrar", "pt": "Fechar", "nl": "Sluiten", "pl": "Zamknij", "cs": "Zavřít", "sk": "Zavrieť", "sl": "Zapri", "hr": "Zatvori", "hu": "Bezárás", "ro": "Închide", "bg": "Затвори", "el": "Κλείσιμο", "da": "Luk", "sv": "Stäng", "fi": "Sulje", "et": "Sulge", "lv": "Aizvērt", "lt": "Uždaryti", "ga": "Dún", "mt": "Agħlaq"};
-const galImgs = e => (e.gal||[]).filter(g=>typeof g==="string" && IMG[g]).map(g=>IMG[g]);
+const galKeys = e => (e.gal||[]).filter(g=>typeof g==="string" && IMG[g]);
+const galImgs = e => galKeys(e).map(g=>IMG[g]);
 function galHtml(e){
   const g = galImgs(e); if(!g.length) return "";
   const lb = GAL_T[lang]||GAL_T.en;
-  return `<h3>${lb}</h3><div class="m-gal">${g.map((src,i)=>`<button type="button" data-gal="${e.id}" data-gi="${i}" aria-label="${lb} ${i+1}/${g.length}"><img src="${src}" alt="" loading="lazy"></button>`).join("")}</div>`;
+  return `<h3>${lb}</h3><div class="m-gal">${g.map((src,i)=>`<button type="button" data-gal="${e.id}" data-gi="${i}" aria-label="${lb} ${i+1}/${g.length}"><img src="${mini(galKeys(e)[i])||src}" alt="" loading="lazy"></button>`).join("")}</div>`;
 }
 function xsHtml(e){
   if(!e.xs || !e.xs.length) return "";
@@ -118,7 +123,7 @@ function subTabs(e){
 }
 const FMT_DE=[[/formato su richiesta/g,"Größe auf Anfrage"],[/vassoio da/g,"Tablett à"],[/confezione da/g,"Packung à"],[/sacco da/g,"Sack à"],[/fiasco da/g,"Fiasco à"],[/vasetto da/g,"Glas à"],[/vasetti/g,"Gläser"],[/barattolo da/g,"Glas à"],[/bag in box da/g,"Bag-in-Box à"],[/bottiglia da/g,"Flasche à"],[/latta da/g,"Kanister à"],[/litri/g,"Liter"],[/cartone da/g,"Karton à"],[/cassa legno da/g,"Holzkiste à"],[/circa/g,"ca."],[/pezzi/g,"Stück"],[/forma intera/gi,"ganzer Laib"],[/\bforma\b/g,"Laib"],[/spicchio/g,"Stück"],[/sottovuoto/g,"vakuumverpackt"],[/intero con osso/g,"ganz, mit Knochen"],[/vasetto/g,"Glas"],[/per ristorazione/g,"für die Gastronomie"]];
 const FMT_EN=[[/formato su richiesta/g,"size on request"],[/vassoio da/g,"tray of"],[/confezione da/g,"pack of"],[/sacco da/g,"bag of"],[/fiasco da/g,"fiasco of"],[/vasetto da/g,"jar of"],[/vasetti/g,"jars"],[/barattolo da/g,"jar of"],[/bag in box da/g,"bag-in-box of"],[/bottiglia da/g,"bottle of"],[/latta da/g,"tin of"],[/litri/g,"litres"],[/cartone da/g,"case of"],[/cassa legno da/g,"wooden case of"],[/circa/g,"approx."],[/pezzi/g,"pieces"],[/forma intera/gi,"whole wheel"],[/\bforma\b/g,"wheel"],[/spicchio/g,"wedge"],[/sottovuoto/g,"vacuum-packed"],[/intero con osso/g,"whole, bone-in"],[/vasetto/g,"jar"],[/per ristorazione/g,"for food service"],[/,(\d)/g,".$1"]];
-const fmtP = s => { if(lang==="it") return s; try{ if(window.MERCATALE_FMT) return window.MERCATALE_FMT(s, lang); }catch(e){} return lang==="de" ? FMT_DE.reduce((a,[r,v])=>a.replace(r,v),s) : FMT_EN.reduce((a,[r,v])=>a.replace(r,v),s); };
+const fmtP = s => { try{ if(window.MERCATALE_FMT) return window.MERCATALE_FMT(s, lang); }catch(e){} if(lang==="it") return s; return lang==="de" ? FMT_DE.reduce((a,[r,v])=>a.replace(r,v),s) : FMT_EN.reduce((a,[r,v])=>a.replace(r,v),s); };
 const T = {
  it:{
   "nav.explore":"Esplora la fiera","nav.pavilions":"Padiglioni","nav.how":"Per i buyer","nav.faq":"Domande","nav.exhibit":"Richiedi lo stand",
@@ -385,9 +390,9 @@ function renderList(list){
     <article class="vcard${e.id===activeId?" active":""}" data-id="${e.id}" style="--c:${CATS[catFor(e)].c};--i:${Math.min(i,9)}">
       <div class="vc-inner">
         <div class="vc-face vc-front">
-          <button type="button" class="vc-open" data-cursor="${esc(t("cur.open"))}" aria-label="${esc(t("visit"))}: ${esc(e.n)}">
+          <button type="button" class="vc-open" data-cursor="${esc(t("cur.open"))}">
             <span class="vc-cover${IMG["logo-"+e.id]?" has-logo":""}"${e.logoBg?` style="background:${esc(e.logoBg)}"`:""}>
-              ${IMG["logo-"+e.id]?`<span class="vc-bg vc-logo"${e.logoBg?` style="background:${esc(e.logoBg)}"`:""}>${pic("logo-"+e.id,e.n,"")}</span>`:`<span class="vc-bg">${pic("stand-"+e.id,"","")}</span>`}
+              ${IMG["logo-"+e.id]?`<span class="vc-bg vc-logo"${e.logoBg?` style="background:${esc(e.logoBg)}"`:""}>${pic("logo-"+e.id,"","")}</span>`:`<span class="vc-bg">${pic("stand-"+e.id,"","")}</span>`}
               <span class="vc-cat">${icon(catFor(e),15)}${catName(catFor(e))}</span>
               
               <span class="vc-shelf">${prodIdx(e,state.cat).slice(0,3).map((pi,j)=>`<span class="vc-p" style="--j:${j}">${pic(`prod-${e.id}-${pi}`,"",icon(pcat(e,pi),24))}</span>`).join("")}</span>
@@ -494,6 +499,8 @@ function openStand(id,mode){
   openId = id; setActive(id,false);
   const c = CATS[catFor(e)].c;
   modal.style.setProperty("--c",c);
+  const tel = window.matchMedia("(max-width:860px)").matches;   /* sui telefoni i prodotti vengono prima della storia */
+  const prodotti = `<h3>${t("m.products")}</h3>${e.p.some((p,i)=>(PD[e.id+"-"+i]||{}).pr)?`<p class="pr-nota">${tr("prezzo.nota")}</p>`:""}${subTabs(e)}        <ul class="prods">${e.p.map((p,i)=>`<li class="pl"${p[2]?` data-sub="${p[2]}"`:""}${e.sub&&p[2]&&p[2]!==curSub(e)?" hidden":""}><button class="prod-btn" type="button" data-pi="${i}"><span class="pi">${pic(`prod-${e.id}-${i}`,"",icon(pcat(e,i),22))}</span><span><strong>${esc(p[0])}</strong><small>${p[1]?esc(fmtP(p[1])):""}${(PD[e.id+"-"+i]||{}).pr?`<span class="pr"><i>${PD[e.id+"-"+i].prl?esc(PT(PD[e.id+"-"+i].prl)):t("m.price")}</i> ${esc(PD[e.id+"-"+i].pr)}</span>`:""}</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></li>`).join("")}</ul>`;
   modal.innerHTML = `
     <div class="m-head">
       <div class="m-bg" aria-hidden="true">${pic("stand-"+e.id,"","")}</div>
@@ -503,23 +510,22 @@ function openStand(id,mode){
     </div>
     <div class="m-body">
       <div>
+        ${tel?prodotti:""}
         <h3>${t("m.story")}</h3>
         <p class="story">${esc(lang==="de"?D_DE[e.id]:e.d[lang])}</p>${T[lang]["tr.note"]?`<p class="tr-note">${esc(T[lang]["tr.note"])}</p>`:""}
         ${galHtml(e)}
         ${xsHtml(e)}
-        <h3>${t("m.products")}</h3>
-        ${subTabs(e)}
-        <ul class="prods">${e.p.map((p,i)=>`<li class="pl"${p[2]?` data-sub="${p[2]}"`:""}${e.sub&&p[2]&&p[2]!==curSub(e)?" hidden":""}><button class="prod-btn" type="button" data-pi="${i}" aria-label="${t("pd.open")}: ${esc(p[0])}"><span class="pi">${pic(`prod-${e.id}-${i}`,"",icon(pcat(e,i),22))}</span><span><strong>${esc(p[0])}</strong><small>${p[1]?esc(fmtP(p[1])):""}${(PD[e.id+"-"+i]||{}).pr?`<span class="pr">${esc(PD[e.id+"-"+i].pr)}</span>`:""}</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></li>`).join("")}</ul>
+${tel?"":prodotti}
       </div>
       <div>
         <dl class="factsheet">
           ${e.certs.length?`<div><dt>${t("m.certs")}</dt><dd>${esc(e.certs.join(", "))}</dd></div>`:""}
-          <div><dt>${t("m.langs")}</dt><dd>${e.lg.map(lgX).join(", ")}</dd></div>
+          <div><dt>${t("m.langs")}</dt><dd>${e.lg.map(lgX).join(", ")}<small class="primo-c">${tr("stand.primo")}</small></dd></div>
           ${e.moq?`<div><dt>${t("m.moq")}</dt><dd>${t("m.moqv",e.moq)}</dd></div>`:""}
           <div><dt>${t("m.where")}</dt><dd>${esc(e.city)}, ${esc(regLabel(e.reg))}</dd></div>
         </dl>
         <div class="m-actions">
-          <button class="btn primary" type="button" data-req="c">${t("m.contact")}</button>
+          <button class="btn primary" type="button" data-req="c">${tr("inf.chiedi")}</button>
         </div>
       </div>
       <div class="m-form" id="m-form"></div>
@@ -547,7 +553,7 @@ function openProduct(e,i){
   modal.innerHTML = `
     <div class="m-head">
       <div class="m-bg" aria-hidden="true">${pic("stand-"+e.id,"","")}</div>
-      <div class="m-photo" role="img" aria-label="${esc(p[0])}" style="width:150px;aspect-ratio:3/4">${pic(k2,"",icon(pcat(e,i),56))}</div>
+      <div class="m-photo" role="img" aria-label="${esc(p[0])}" style="width:150px;aspect-ratio:3/4">${picG(k2,"",icon(pcat(e,i),56))}</div>
       <div><button class="p-back" type="button" id="p-back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>${t("pd.back")}</button>
       <h2 id="m-title">${esc(p[0])}</h2><p>${esc(e.n)}, ${esc(regLabel(e.reg))}</p></div>
       <button class="close" type="button" aria-label="${t("m.close")}" id="m-close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -558,7 +564,7 @@ function openProduct(e,i){
         <p class="p-desc">${esc(PT(d.d))}</p>`:""}
         ${PT(d.a)?`<h3>${t("pd.store")}</h3>
         <p class="story">${esc(PT(d.a))}</p>`:""}
-        ${pgal.length>1?`<h3>${pgT()}</h3><div class="p-gal">${pgal.map((x,j)=>`<button type="button" data-pg="${j}" aria-label="${pgT()} ${j+1}/${pgal.length}"><img src="${IMG[x]}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
+        ${pgal.length>1?`<h3>${pgT()}</h3><div class="p-gal">${pgal.map((x,j)=>`<button type="button" data-pg="${j}" aria-label="${pgT()} ${j+1}/${pgal.length}"><img src="${mini(x)||IMG[x]}" alt="" loading="lazy"></button>`).join("")}</div>`:""}
       </div>
       <div>
         <dl class="factsheet">
@@ -568,9 +574,9 @@ function openProduct(e,i){
           ${certs.length?`<div><dt>${t("m.certs")}</dt><dd>${esc(certs.join(", "))}</dd></div>`:""}
           ${e.moq?`<div><dt>${t("m.moq")}</dt><dd>${t("m.moqv",e.moq)}</dd></div>`:""}
           <div><dt>${t("pd.prod")}</dt><dd>${esc(e.n)}, ${esc(e.city)}</dd></div>
-        </dl>
+        </dl>${d.pr?`<p class="pr-nota">${tr("prezzo.nota")}</p>`:""}
         <div class="m-actions">
-          <button class="btn primary" type="button" id="p-req">${t("pd.req")}</button>
+          <button class="btn primary" type="button" id="p-req">${tr("inf.chiedi")}</button>
         </div>
       </div>
     </div>`;

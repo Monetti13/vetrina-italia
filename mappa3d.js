@@ -208,7 +208,7 @@ function avvia(mapcol){
     return spilli[e.id] = b;
   }
   function apriPop(e){
-    popId = e.id; pop.innerHTML = '<button type="button" class="x" aria-label="×">×</button>'+popupHtml(e);
+    popId = e.id; pop.innerHTML = '<button type="button" class="x" aria-label="'+(typeof t==="function" ? t("m.close") : "Chiudi")+'">×</button>'+popupHtml(e);
     pop.querySelector(".x").onclick = function(){ chiudiPop(); };
     pop.classList.remove("via"); chiedi();
   }
@@ -229,7 +229,9 @@ function avvia(mapcol){
     state.reg = state.reg===n ? "" : n;
     var s = document.getElementById("f-reg"); if(s) s.value = state.reg;
     if(state.reg && typeof track==="function") track("filtro",{tipo:"reg",valore:n});
+    var eraSu = document.activeElement, torna = nome.querySelector("button");
     apply();
+    try{ if(state.reg && eraSu===bolle[n]) torna.focus({preventScroll:true}); else if(!state.reg && eraSu===torna && bolle[n]) bolle[n].focus({preventScroll:true}); }catch(err){}
   }
   function allinea(){
     var tieni = state.reg; state.reg = ""; var base = filtered(); state.reg = tieni;

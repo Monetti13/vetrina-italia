@@ -20,6 +20,7 @@ var TX = {
 };
 var tx = function(k){ return TX[k][lang] || TX[k].en; };
 var KEYS = Object.keys(CATS), N = KEYS.length;
+KEYS = KEYS.filter(function(k){ return EX.some(function(e){ return inCat(e,k); }); }).concat(KEYS.filter(function(k){ return !EX.some(function(e){ return inCat(e,k); }); }));   /* i banchi ancora liberi stanno in fondo */
 
 /* ------------------------------------------------------------------ */
 /* 1. Il bancone: i dieci padiglioni tutti insieme, senza 3D           */
@@ -215,7 +216,7 @@ function webglOk(){ try{ var c = document.createElement("canvas"); return !!(win
 var mapcol = $(".mapcol");
 function caricaMappa(){
   if(caricaMappa.fatto || !mapcol || !webglOk()) return; caricaMappa.fatto = true;
-  var s = document.createElement("script"); s.src = "mappa3d.js?v=20261215b"; s.async = true;
+  var s = document.createElement("script"); s.src = "mappa3d.js?v=20261226b"; s.async = true;
   s.onload = function(){ try{ if(window.Mappa3D) Mappa3D.avvia(mapcol); }catch(err){ mapcol.classList.remove("m3-on"); } };
   document.head.appendChild(s);
 }
